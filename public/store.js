@@ -10,7 +10,7 @@ function home() {
   <div class="grid">${list.map(card).join('') || '<p class="m">কিছু পাওয়া যায়নি।</p>'}</div>`;
   root.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; home(); });
 }
-async function get(a, kind, url) { try { await fetch(`/api/apps/${a.id}/get?k=${kind}`, { method: 'POST' }); } catch {} if (url) location.href = url; }
+async function get(a, kind, url) { try { await fetch(`/api/apps/${a.id}/get?k=${kind}`, { method: 'POST' }); } catch {} if (url && /^(https?:\/\/|apk\/)/.test(url)) location.href = url; }
 function detail(id) {
   const a = C.apps.find(x => x.id === id); if (!a) { root.innerHTML = '<p>অ্যাপ পাওয়া যায়নি। <a href="#/">ফিরে যান</a></p>'; return; }
   const p = a.platforms, apk = p.android.apk, web = p.web.url, ios = p.ios.url;
