@@ -15,7 +15,7 @@ function detail(id) {
   const a = C.apps.find(x => x.id === id); if (!a) { root.innerHTML = '<p>অ্যাপ পাওয়া যায়নি। <a href="#/">ফিরে যান</a></p>'; return; }
   const p = a.platforms, apk = p.android.apk, web = p.web.url, ios = p.ios.url;
   const btns = [];
-  if (OS === 'android' && apk) btns.push(`<button class="btn" data-k="android" data-u="${esc(apk)}">⬇ APK ডাউনলোড</button>`);
+  if ((OS === 'android' || OS === 'desktop') && apk) btns.push(`<button class="btn" data-k="android" data-u="${esc(apk)}">${OS === 'android' ? '⬇ APK ডাউনলোড' : '⬇ APK ফাইল নামান (Android ফোনের জন্য)'}</button>`);
   if (web) btns.push(`<button class="btn ${btns.length ? 'alt' : ''}" data-k="web" data-u="${esc(web)}">${OS === 'desktop' ? 'ওয়েবে খুলুন' : 'অ্যাপ খুলে ইনস্টল করুন'}</button>`);
   if (OS === 'ios' && ios) btns.push(`<button class="btn" data-k="ios" data-u="${esc(ios)}">iPhone-এ পান</button>`);
   const how = !live(a) || !btns.length ? '<p class="m">এই অ্যাপের ডাউনলোড লিংক শীঘ্রই যোগ হবে।</p>' : '';
