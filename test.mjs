@@ -1,8 +1,9 @@
-import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import assert from 'node:assert/strict';
-process.env.STORE_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'store-')); process.env.ADMIN_KEY = 'correct-horse-key';
-const { server, validateApp } = await import('./server.js');
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import crypto from 'node:crypto'; import assert from 'node:assert/strict';
+process.env.STORE_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'store-')); process.env.ADMIN_KEY = 'correct-horse-key'; process.env.STORE_ORIGIN = 'https://apps.example.test';
+const { server, scanPending } = await import('./server.js');
 await new Promise(r => server.listen(0, r)); const b = 'http://localhost:' + server.address().port;
 const J = (p, o = {}, t) => fetch(b + p, { ...o, headers: { ...(o.headers || {}), ...(t ? { authorization: 'Bearer ' + t } : {}) } });
+const REAL = fs.readFileSync('public/apk/tajweed-sathi-0.1.0.apk');
 // পাবলিক
 const c = await (await J('/api/apps')).json(); assert.equal(c.apps[0].id, 'mihrab');
 assert.equal((await J('/api/apps/mihrab/get?k=web', { method: 'POST' })).status, 200);
@@ -14,27 +15,82 @@ assert.equal((await J('/api/admin/apps', {}, 'fake')).status, 401);
 assert.equal((await J('/api/admin/login', { method: 'POST', body: '{"key":"x"}' })).status, 401);
 const t = (await (await J('/api/admin/login', { method: 'POST', body: '{"key":"correct-horse-key"}' })).json()).token; assert.ok(t);
 const post = (p, o) => J('/api/admin/' + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }, t);
-// নতুন অ্যাপ, যাচাই
+
+// ---- বীজ APK (তাজবিদ): স্ক্যানের আগে ও পরে গেট ----
+assert.equal((await J('/apk/tajweed-sathi-0.1.0.apk')).status, 403, 'রিপোর্ট ছাড়া ডাউনলোড নয়');
+await scanPending();
+const sec = await (await J('/api/apps/tajweed-sathi/security')).json();
+assert.equal(sec.state, 'review'); assert.equal(sec.downloadable, false); assert.equal(sec.label.signature.verified, true); assert.equal(sec.label.signature.debug, true);
+assert.equal((await J('/apk/tajweed-sathi-0.1.0.apk')).status, 403, 'ডিবাগ-সাইন করা: অনুমোদন ছাড়া নয়');
+assert.equal((await post('apps/tajweed-sathi/approve', { note: 'ছোট' })).status, 400);
+assert.equal((await post('apps/tajweed-sathi/approve', { note: 'পরীক্ষামূলক সংস্করণ, ডিবাগ কী জানা আছে; রিলিজ কী আসার আগ পর্যন্ত' })).status, 200);
+const dl = await J('/apk/tajweed-sathi-0.1.0.apk'); assert.equal(dl.status, 200); assert.equal(dl.headers.get('x-apk-sha256'), c.apps[1].platforms.android.sha256);
+assert.equal((await dl.arrayBuffer()).byteLength, REAL.length);
+
+// ---- নতুন অ্যাপ, যাচাই ----
 assert.equal((await post('apps', { id: 'Bad Id', name: 'x', isNew: true })).status, 400);
 assert.equal((await post('apps', { id: 'js', name: 'x', web: 'javascript:alert(1)', isNew: true })).status, 400);
 assert.equal((await post('apps', { id: 'mihrab', name: 'x', isNew: true })).status, 409);
-let r = await post('apps', { id: 'demo', name: 'ডেমো', status: 'soon', features: 'এক\nদুই', web: 'https://e.com', changeNote: 'প্রথম', isNew: true }); assert.equal(r.status, 200);
-// APK: ভুল ফাইল ও সঠিক
-const apkP = (v, body) => J(`/api/admin/apps/demo/apk?version=${v}`, { method: 'POST', body }, t);
+assert.equal((await post('apps', { id: 'pk', name: 'x', package: 'Not A Package', isNew: true })).status, 400);
+const r0 = await post('apps', { id: 'demo', name: 'ডেমো', status: 'soon', features: 'এক\nদুই', web: 'https://e.com', changeNote: 'প্রথম', isNew: true, highlights: 'শিরোনাম | বর্ণনা\nঅচল লাইন', faq: 'প্রশ্ন? | উত্তর', keywords: 'a, b', declaredPermissions: 'INTERNET\nRECORD_AUDIO', vertical: 'demo', role: 'agent' }); assert.equal(r0.status, 200);
+const app = (await r0.json()).app; assert.deepEqual(app.highlights, [{ t: 'শিরোনাম', d: 'বর্ণনা' }]); assert.deepEqual(app.declaredPermissions, ['android.permission.INTERNET', 'android.permission.RECORD_AUDIO']); assert.equal(app.role, 'agent');
+// APK: ভুল ফাইল, জাল "PK" ফাইল, টেম্পার-করা
+const apkP = (v, body, id = 'demo') => J(`/api/admin/apps/${id}/apk?version=${v}`, { method: 'POST', body }, t);
 assert.equal((await apkP('1.0.0', Buffer.from('not an apk'.repeat(200)))).status, 400);
-const apk = Buffer.concat([Buffer.from('PK\x03\x04'), Buffer.alloc(5000, 7)]);
-r = await (await apkP('1.0.0', apk)).json(); assert.equal(r.app.platforms.android.apk, 'apk/demo-1.0.0.apk'); assert.equal(r.app.platforms.android.sha256.length, 64);
-// soon অবস্থায় APK সর্বজনীন নয়, live হলে ডাউনলোড হয়
-assert.equal((await J('/apk/demo-1.0.0.apk')).status, 404);
+let bad = await apkP('1.0.0', Buffer.concat([Buffer.from('PK\x03\x04'), Buffer.alloc(5000, 7)])); assert.equal(bad.status, 422, 'জাল ফাইল ব্লক'); assert.ok(!fs.existsSync(path.join(process.env.STORE_DATA, 'apk', 'demo-1.0.0.apk')));
+const tam = Buffer.from(REAL); tam[20 * 1048576] ^= 0xff;
+bad = await apkP('1.0.0', tam); assert.equal(bad.status, 422); assert.match((await bad.json()).error, /সিগনেচার/);
+// ঘোষিত প্যাকেজ না মিললে ব্লক
+await post('apps', { id: 'demo', name: 'ডেমো', package: 'app.zipcart.other' });
+bad = await apkP('1.0.0', REAL); assert.equal(bad.status, 422); assert.match((await bad.json()).error, /প্যাকেজ/);
+await post('apps', { id: 'demo', name: 'ডেমো', package: '' });
+// সঠিক APK → রিভিউ (ডিবাগ কী); প্যাকেজ নিজে বসে
+const r = await (await apkP('1.0.0', REAL)).json(); assert.equal(r.app.platforms.android.apk, 'apk/demo-1.0.0.apk'); assert.equal(r.app.package, 'org.tajweedsathi.tajweed_sathi'); assert.equal(r.trust.state, 'review');
+assert.equal((await J('/apk/demo-1.0.0.apk')).status, 404, 'soon অবস্থায় নয়');
 await post('apps', { id: 'demo', name: 'ডেমো', status: 'live', version: '1.0.0' });
-const dl = await J('/apk/demo-1.0.0.apk'); assert.equal(dl.status, 200); assert.equal((await dl.arrayBuffer()).byteLength, apk.length);
+assert.equal((await J('/apk/demo-1.0.0.apk')).status, 403, 'live কিন্তু অনুমোদনহীন');
+assert.equal((await post('apps/demo/approve', { note: 'টেস্ট: ডিবাগ কী গ্রহণযোগ্য' })).status, 200);
+assert.equal((await J('/apk/demo-1.0.0.apk')).status, 200);
+assert.equal((await apkP('1.0.1', REAL)).status, 200, 'একই সাইনার, একই versionCode');
+// ---- প্রত্যাহার ----
+assert.equal((await post('apps/demo/revoke', { reason: 'ক' })).status, 400);
+assert.equal((await post('apps/demo/approve', { note: 'টেস্ট: নতুন সংস্করণও গ্রহণযোগ্য' })).status, 200);
+assert.equal((await post('apps/demo/revoke', { reason: 'সন্দেহজনক আচরণ পাওয়া গেছে' })).status, 200);
+assert.equal((await J('/apk/demo-1.0.1.apk')).status, 403);
+const rev = await (await J('/api/revoked')).json(); assert.ok(rev.revoked.some(x => x.appId === 'demo'));
+assert.equal((await J('/api/apps/demo/release')).status, 404);
+await post('apps/demo/unrevoke', {}); assert.equal((await J('/apk/demo-1.0.1.apk')).status, 200);
+// ---- স্বাক্ষরিত রিলিজ ----
+const rel = await (await J('/api/apps/demo/release')).json(); const key = await (await J('/api/store-key')).json();
+const { signature, keyFingerprint, ...rest } = rel;
+const canon = o => Array.isArray(o) ? '[' + o.map(canon).join(',') + ']' : o && typeof o === 'object' ? '{' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + canon(o[k])).join(',') + '}' : JSON.stringify(o);
+const pub = crypto.createPublicKey({ key: Buffer.from(key.spki, 'base64'), format: 'der', type: 'spki' });
+assert.ok(crypto.verify(null, Buffer.from(canon(rest)), pub, Buffer.from(signature, 'base64')), 'স্বাক্ষর মেলে');
+assert.equal(keyFingerprint, key.fingerprint); assert.equal(rel.sha256.length, 64); assert.ok(rel.url.startsWith('https://apps.example.test/apk/'));
+rest.sha256 = 'f'.repeat(64); assert.ok(!crypto.verify(null, Buffer.from(canon(rest)), pub, Buffer.from(signature, 'base64')), 'বদলালে স্বাক্ষর ভাঙে');
+// ---- ইনস্টল-করা অ্যাপ যাচাই ----
+const sg = (await (await J('/api/apps/demo/security')).json()).label.signature.signer;
+const ck = await (await J('/api/check', { method: 'POST', body: JSON.stringify({ apps: [{ package: 'org.tajweedsathi.tajweed_sathi', versionCode: 1, signer: sg }, { package: 'org.tajweedsathi.tajweed_sathi', versionCode: 1, signer: 'a'.repeat(64) }, { package: 'com.random.app', versionCode: 1 }] }) })).json();
+assert.deepEqual(ck.results.map(x => x.status), ['ok', 'signer-mismatch', 'unknown']);
+// ---- SSR পেইজ, OG, JSON-LD, sitemap ----
+const pg = await J('/a/tajweed-sathi'); assert.equal(pg.status, 200); const h = await pg.text();
+assert.match(h, /<title>তাজবিদ সাথী/); assert.match(h, /property="og:title"/); assert.match(h, /application\/ld\+json/); assert.match(h, /নিরাপত্তা যাচাই/); assert.match(h, /rel="canonical" href="https:\/\/apps\.example\.test\/a\/tajweed-sathi"/);
+assert.equal((await J('/a/nope')).status, 404);
+const sm = await (await J('/sitemap.xml')).text(); assert.match(sm, /\/a\/tajweed-sathi/); assert.equal((await J('/robots.txt')).status, 200);
+// XSS: নামে স্ক্রিপ্ট ঢোকালে escape হয়
+await post('apps', { id: 'demo', name: '<img src=x onerror=alert(1)>', status: 'live', tagline: '"><script>x</script>' });
+const xh = await (await J('/a/demo')).text(); assert.ok(!xh.includes('<img src=x onerror')); assert.ok(!xh.includes('"><script>x</script>'));
+// ---- অভিযোগ ----
+const rp = await J('/api/apps/demo/report', { method: 'POST', body: JSON.stringify({ reason: 'fake', note: 'নকল' }) }); assert.equal(rp.status, 200);
+const list = await (await J('/api/admin/apps', {}, t)).json(); assert.equal(list.apps.find(a => a.id === 'demo').trust.abuse, 1); assert.equal(list.abuse[0].appId, 'demo');
 // লুকানো = জনসমক্ষে নেই
 await post('apps', { id: 'demo', name: 'ডেমো', status: 'hidden' });
 assert.ok(!(await (await J('/api/apps')).json()).apps.some(a => a.id === 'demo'));
-// আইকন
+// আইকন ও স্ক্রিনশট
 const png = Buffer.concat([Buffer.from([0x89]), Buffer.from('PNG'), Buffer.alloc(100)]);
 assert.equal((await J('/api/admin/apps/demo/icon?t=png', { method: 'POST', body: png }, t)).status, 200);
 assert.equal((await J('/api/admin/apps/demo/icon?t=png', { method: 'POST', body: Buffer.from('hello') }, t)).status, 400);
+assert.equal((await J('/api/admin/apps/demo/shot?t=png&c=ক', { method: 'POST', body: png }, t)).status, 200);
 // মুছা
 assert.equal((await J('/api/admin/apps/demo', { method: 'DELETE' }, t)).status, 200);
 assert.ok(!fs.existsSync(path.join(process.env.STORE_DATA, 'apk', 'demo-1.0.0.apk')));
