@@ -6,6 +6,7 @@ on:
   push:
     branches: [claude/zip-appstore-security-system-3emat4]
     paths: ['client/**', '.github/workflows/client-screens.yml']
+permissions: { contents: write }
 jobs:
   screens:
     runs-on: ubuntu-latest
@@ -48,3 +49,10 @@ jobs:
         with: { name: zip-store-screens, path: client/out/screens }
       - if: always()
         run: tail -30 "$RUNNER_TEMP/store.log" || true
+      - name: ছবিগুলো ci-screens শাখায় রাখা (আর্টিফ্যাক্ট-ডাউনলোড আটকে গেলে এখান থেকে দেখা যায়)
+        if: always()
+        run: |
+          d=$(mktemp -d); cp client/out/screens/*.png client/out/screens/*.txt "$d"/ 2>/dev/null || true
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          git checkout --orphan ci-screens; git rm -rf -q . ; cp "$d"/* . ; rm -f u.xml
+          git add -A; git commit -q -m "zip-store screens ${GITHUB_SHA::7}"; git push -q -f origin ci-screens
