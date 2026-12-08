@@ -1,0 +1,51 @@
+# Zip Store-এর আসল স্ক্রিনশট: Android এমুলেটরে debug APK চালিয়ে ছবি তোলে (আর্টিফ্যাক্ট "zip-store-screens")।
+# স্টোর: এই রানারেই স্থানীয় সার্ভার (এমুলেটর থেকে 10.0.2.2:8099), ৩টি ফ্যাক্টরি-অ্যাপ অস্থায়ী কী-তে বিল্ড করে আপলোড — বিতরণের জন্য নয়।
+name: zip-store-screens
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/zip-appstore-security-system-3emat4]
+    paths: ['client/**', '.github/workflows/client-screens.yml']
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: { ADMIN_KEY: ci-admin-key-123456, STORE_DATA: /tmp/store-data, PORT: '8099', STORE_ORIGIN: 'http://10.0.2.2:8099' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: ৩টি ফ্যাক্টরি-অ্যাপ (অস্থায়ী কী)
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/ci.jks" -alias ci -keyalg RSA -keysize 2048 -validity 30 -storepass cipass123 -keypass cipass123 -dname "CN=ci-screens"
+          ZIP_KEYSTORE="$RUNNER_TEMP/ci.jks" ZIP_KEYSTORE_PASSWORD=cipass123 ZIP_KEY_ALIAS=ci ZIP_KEY_PASSWORD=cipass123 node factory/gen.mjs build shop krishi pashu
+      - name: স্থানীয় স্টোর চালু ও সাজানো
+        run: |
+          (node server.js > "$RUNNER_TEMP/store.log" 2>&1 &)
+          for i in $(seq 1 20); do curl -sf http://127.0.0.1:8099/api/apps >/dev/null && break; sleep 1; done
+          STORE_URL=http://127.0.0.1:8099 node factory/gen.mjs publish shop krishi pashu
+          STORE_URL=http://127.0.0.1:8099 node client/ci/seed-store.mjs shop krishi pashu
+      - name: debug APK (স্টোর = এমুলেটরের হোস্ট)
+        run: cd client && gradle -q assembleDebug -PstoreUrl=http://10.0.2.2:8099
+      - name: KVM চালু
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: এমুলেটরে স্ক্রিনশট
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash client/ci/screens.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: zip-store-screens, path: client/out/screens }
+      - if: always()
+        run: tail -30 "$RUNNER_TEMP/store.log" || true

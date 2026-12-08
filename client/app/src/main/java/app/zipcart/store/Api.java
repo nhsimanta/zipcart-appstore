@@ -10,15 +10,16 @@ import java.nio.charset.StandardCharsets;
 
 /** স্টোরের সার্ভারের সঙ্গে কথা: শুধু https, রিডাইরেক্ট অনুসরণ নেই, আকার-সীমা আছে। ব্যাকগ্রাউন্ড থ্রেড থেকে ডাকুন। */
 final class Api {
-    final String base, ua;
-    Api(String base, String ua) { this.base = base.replaceAll("/+$", ""); this.ua = ua; }
+    final String base, ua; final boolean allowHttp;
+    /** allowHttp শুধু debug বিল্ডে (res/values-এর allow_http), রিলিজে সবসময় false */
+    Api(String base, String ua, boolean allowHttp) { this.base = base.replaceAll("/+$", ""); this.ua = ua; this.allowHttp = allowHttp; }
 
     String host() { return URI(base).getHost(); }
     private static java.net.URI URI(String s) { return java.net.URI.create(s); }
 
     /** অ্যাপ যে ঠিকানা থেকে ফাইল নামাবে সেটি স্টোরের নিজের হোস্টের https কি না */
     boolean isOwnHttps(String url) {
-        try { java.net.URI u = URI(url); return "https".equals(u.getScheme()) && host().equalsIgnoreCase(u.getHost()) && u.getUserInfo() == null; }
+        try { java.net.URI u = URI(url); return ("https".equals(u.getScheme()) || (allowHttp && "http".equals(u.getScheme()))) && host().equalsIgnoreCase(u.getHost()) && u.getUserInfo() == null; }
         catch (Exception e) { return false; }
     }
 

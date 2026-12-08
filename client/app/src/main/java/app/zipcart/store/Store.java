@@ -36,7 +36,7 @@ final class Store {
     }
 
     private final Context ctx; final Api api; private final SharedPreferences sp;
-    Store(Context c, String baseUrl) { ctx = c.getApplicationContext(); api = new Api(baseUrl, "ZipStore/" + ctx.getString(R.string.app_ver)); sp = ctx.getSharedPreferences("zipstore", Context.MODE_PRIVATE); }
+    Store(Context c, String baseUrl) { ctx = c.getApplicationContext(); api = new Api(baseUrl, "ZipStore/" + ctx.getString(R.string.app_ver), ctx.getResources().getBoolean(R.bool.allow_http)); sp = ctx.getSharedPreferences("zipstore", Context.MODE_PRIVATE); }
 
     static String hex(byte[] b) { StringBuilder s = new StringBuilder(); for (byte x : b) s.append(String.format("%02x", x)); return s.toString(); }
 

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <bool name="allow_http">false</bool>
   <string name="loading">অ্যাপের তালিকা আনা হচ্ছে…</string>
 </resources>

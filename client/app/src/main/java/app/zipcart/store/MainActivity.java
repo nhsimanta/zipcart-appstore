@@ -97,9 +97,16 @@ public class MainActivity extends Activity {
             try {
                 List<Store.Item> l = store.load(); store.inspectInstalled(l);
                 try { store.check(l); lastCheck = System.currentTimeMillis(); } catch (Exception e) { /* যাচাই-সেবা না পেলে তালিকা তবু দেখাই */ }
-                ui.post(() -> { all.clear(); all.addAll(l); filter(); warnBanner(); });
+                ui.post(() -> { all.clear(); all.addAll(l); filter(); warnBanner(); debugAutomation(); });
             } catch (Exception e) { ui.post(() -> banner("সংযোগ হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন", true)); }
         });
+    }
+    /** শুধু debuggable বিল্ডে: CI স্ক্রিনশটের জন্য intent extra "open" (অ্যাপ-আইডি) ও "act"="install" */
+    private boolean autoDone;
+    private void debugAutomation() {
+        if (autoDone || (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return;
+        String id = getIntent().getStringExtra("open"); if (id == null) return; autoDone = true;
+        for (Store.Item it : all) if (it.id.equals(id)) { openDetail(it); if ("install".equals(getIntent().getStringExtra("act"))) onMain(it); }
     }
     private void redraw() { filter(); warnBanner(); if (current != null) renderDetail(); }
     private void filter() {
