@@ -86,7 +86,7 @@ async function saveApk(req, app, version) {
     req.on('end', () => out.end(ok)); req.on('error', no);
   }).catch(e => { fs.rmSync(tmp, { force: true }); throw e; });
   if (n < 1024 || head.toString('latin1') !== 'PK\x03\x04') { fs.rmSync(tmp, { force: true }); throw Object.assign(new Error('bad'), { code: 400 }); }
-  return { tmp, final: D('apk', name), apk: 'apk/' + name, sha256: h.digest('hex'), size: (n / 1048576).toFixed(1) + ' MB' };
+  return { tmp, final: D('apk', name), apk: 'apk/' + name, sha256: h.digest('hex'), size: n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB' };
 }
 
 const publicApp = a => ({ ...a, security: trust.publicTrust(a) });

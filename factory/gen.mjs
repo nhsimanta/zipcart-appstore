@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+// ZipCart অ্যাপ ফ্যাক্টরি: catalog | build [id…] | publish [id…]
+//   catalog  — apps.mjs থেকে catalog.json এন্ট্রি + আইকন/OG ছবি (idempotent; status/APK ছোঁয় না)
+//   build    — হার্ডেন্ড WebView টেমপ্লেট থেকে সাইন-করা APK  (env: ZIP_KEYSTORE, ZIP_KEYSTORE_PASSWORD, ZIP_KEY_ALIAS, ZIP_KEY_PASSWORD, ANDROID_HOME)
+//   publish  — APK স্টোরে আপলোড (env: STORE_URL, ADMIN_KEY); স্টোরের স্ক্যান-গেট রায় দেয়
+import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { expand, HOST, VERSION, VERSION_CODE } from './apps.mjs';
+import { svg, vector, png } from './lib-icons.mjs';
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
+const [cmd = 'catalog', ...ids] = process.argv.slice(2);
+const apps = expand().filter(a => !ids.length || ids.includes(a.id));
+const today = new Date().toISOString().slice(0, 10);
+
+const PERM_BN = { camera: 'ক্যামেরা (ছবি তোলা)', location: 'আনুমানিক অবস্থান', mic: 'মাইক্রোফোন (কল)' };
+const PERM_ID = { camera: 'android.permission.CAMERA', location: 'android.permission.ACCESS_COARSE_LOCATION', mic: 'android.permission.RECORD_AUDIO' };
+const STEPS = { customer: ['অ্যাপ খুলে সাইন-ইন/নিবন্ধন করুন', 'যা খুঁজছেন তা খুঁজে নিন', 'অ্যাপের ভেতরেই বুকিং/অর্ডার ও পেমেন্ট করুন', 'অবস্থা অ্যাপেই দেখুন'], seller: ['ZipCart অ্যাকাউন্টে ঢুকুন', 'আপনার তালিকা/সেবা যোগ করুন', 'অর্ডার ও বুকিং সামলান', 'নিজের ব্যালেন্স ও বিবরণী দেখুন'], agent: ['এজেন্ট অ্যাকাউন্টে ঢুকুন', 'নিজের রেফারেল লিংক শেয়ার করুন', 'বিক্রয় ও কমিশনের বিবরণী দেখুন'] };
+
+function entry(a) {
+  const perms = Object.keys(PERM_BN).filter(k => a.perms?.[k]);
+  return {
+    id: a.id, name: a.name, tagline: a.tagline, description: a.description, category: a.category, icon: `icons/${a.id}.svg`, ogImage: `icons/og-${a.id}.png`, color: a.color, developer: 'ZipCart',
+    version: VERSION, updated: today, status: 'soon', roles: [a.who], vertical: a.vertical, role: a.role,
+    features: a.highlights.map(h => h[0]), permissions: ['ইন্টারনেট', ...perms.map(k => PERM_BN[k])],
+    highlights: a.highlights.map(([t, d]) => ({ t, d })),
+    audience: [a.who + (a.roleKey === 'customer' ? '' : ' হিসেবে ZipCart-এ কাজ করেন যাঁরা'), 'ফোনে সহজে, ব্রাউজার ছাড়া ব্যবহার করতে চান এমন যে কেউ'].filter(Boolean),
+    howItWorks: STEPS[a.role] || STEPS.customer,
+    keywords: [a.name, a.category, 'ZipCart', a.who],
+    faq: [
+      { q: 'অ্যাপটি কি সত্যিই বিনামূল্যে?', a: 'অ্যাপ নামানো বিনামূল্যে। অ্যাপের ভেতরে কেনাকাটা বা সেবার লেনদেন হলে সেই সেবার নিজস্ব মূল্য ও ফি প্রযোজ্য — তা লেনদেনের আগে স্পষ্ট দেখানো হয়।' },
+      { q: 'এটি কি আলাদা কোনো ওয়েবসাইট?', a: `না। এটি ZipCart-এর নিজস্ব সাইটকে অ্যাপের মতো খোলে এবং শুধু ${HOST}-এর পাতাই ভেতরে চালায়; বাইরের লিংক আপনার ব্রাউজারে যায়। তাই ওয়েবে যা পারেন, এখানেও তাই।` },
+      { q: 'অ্যাপ কী কী অনুমতি চায়?', a: 'ইন্টারনেট এবং ওপরের তালিকার অনুমতি। কোনো এসএমএস, কল-তালিকা, কন্টাক্ট বা সব-ফাইলের অনুমতি চায় না। ক্যামেরা/মাইক/অবস্থা শুধু আপনি চাপলে ও অনুমতি দিলে চলে।' },
+      { q: 'এই অ্যাপ কি নিরাপদ?', a: 'প্রকাশের আগে সিগনেচার, অনুমতি ও কোড স্বয়ংক্রিয়ভাবে যাচাই হয়; ফল এই পেইজের "নিরাপত্তা যাচাই" অংশে প্রকাশ্য। কোনো ঝুঁকি-যাচাই শতভাগ গ্যারান্টি দিতে পারে না।' },
+    ],
+    ageRating: 'সবার জন্য', priceNote: 'বিনামূল্যে',
+    package: a.package, declaredPermissions: ['android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE', ...perms.map(k => PERM_ID[k])], declaredHosts: [HOST], startUrl: a.startUrl,
+    platforms: { web: { url: a.startUrl }, android: { apk: '', sha256: '', size: '', minVersion: 'Android 7' }, ios: { url: '' } },
+    changelog: [{ version: VERSION, date: today, notes: 'প্রথম সংস্করণ।' }],
+  };
+}
+
+if (cmd === 'catalog') {
+  const f = path.join(root, 'catalog.json'), c = JSON.parse(fs.readFileSync(f, 'utf8'));
+  fs.mkdirSync(path.join(root, 'public/icons'), { recursive: true });
+  let added = 0, kept = 0;
+  for (const a of apps) {
+    fs.writeFileSync(path.join(root, `public/icons/${a.id}.svg`), svg(a.glyph, a.color));
+    fs.writeFileSync(path.join(root, `public/icons/og-${a.id}.png`), png(a.glyph, a.color, 1200, 630, { rounded: false, fit: 630 }));
+    const e = entry(a), i = c.apps.findIndex(x => x.id === a.id);
+    if (i < 0) { c.apps.push(e); added++; } else { const o = c.apps[i]; c.apps[i] = { ...e, status: o.status, platforms: { ...e.platforms, android: o.platforms?.android || e.platforms.android, web: o.platforms?.web?.url ? o.platforms.web : e.platforms.web }, version: o.version, changelog: o.changelog || e.changelog, updated: o.updated }; kept++; }
+    if (!c.categories.includes(a.category)) c.categories.push(a.category);
+  }
+  fs.writeFileSync(path.join(root, 'public/og-default.png'), png('cart', '#0b5d3b', 1200, 630, { rounded: false, fit: 630 }));
+  fs.writeFileSync(f, JSON.stringify(c, null, 2) + '\n');
+  console.log(`catalog: ${added} নতুন, ${kept} হালনাগাদ, মোট ${c.apps.length}`);
+}
+
+if (cmd === 'build') {
+  const tpl = path.join(here, 'template'), out = path.join(here, 'out'); fs.mkdirSync(out, { recursive: true });
+  if (!process.env.ZIP_KEYSTORE) { console.error('ZIP_KEYSTORE সেট নেই — রিলিজ কী ছাড়া বিল্ড করা হয় না'); process.exit(2); }
+  fs.writeFileSync(path.join(tpl, 'local.properties'), `sdk.dir=${process.env.ANDROID_HOME || '/opt/android-sdk'}\n`);
+  let fail = 0;
+  for (const a of apps) {
+    fs.writeFileSync(path.join(tpl, 'app/src/main/res/drawable/ic_fg.xml'), vector(a.glyph, a.color));
+    const e = entry(a), P = k => (a.perms?.[k] ? 'true' : 'false');
+    const args = ['-q', 'assembleRelease', `-PappId=${a.package}`, `-PappName=${a.name}`, `-PstartUrl=${a.startUrl}`, `-Phosts=${a.hosts.join(',')}`, `-Pcolor=${a.color}`, `-PversionCode=${process.env.VERSION_CODE || VERSION_CODE}`, `-PversionName=${VERSION}`, `-Pcamera=${P('camera')}`, `-Plocation=${P('location')}`, `-Pmic=${P('mic')}`];
+    let ok = false;
+    for (let t = 1; t <= 4 && !ok; t++) {
+      const r = spawnSync(process.env.GRADLE || 'gradle', args, { cwd: tpl, encoding: 'utf8', env: process.env }); ok = r.status === 0;
+      if (!ok) { console.error(`[${a.id}] বিল্ড ব্যর্থ (চেষ্টা ${t}): ${(r.stderr || '').split('\n').filter(l => !/Picked up/.test(l)).slice(-3).join(' | ')}`); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30000); }
+    }
+    if (!ok) { fail++; continue; }
+    const apk = path.join(tpl, 'app/build/outputs/apk/release/app-release.apk'), dst = path.join(out, `${a.id}-${VERSION}.apk`);
+    fs.copyFileSync(apk, dst); console.log(`[${a.id}] ✓ ${dst} (${(fs.statSync(dst).size / 1024).toFixed(0)} KB)`);
+  }
+  process.exit(fail ? 1 : 0);
+}
+
+if (cmd === 'publish') {
+  const base = (process.env.STORE_URL || '').replace(/\/$/, ''), key = process.env.ADMIN_KEY;
+  if (!base || !key) { console.error('STORE_URL ও ADMIN_KEY দরকার'); process.exit(2); }
+  const login = await fetch(base + '/api/admin/login', { method: 'POST', body: JSON.stringify({ key }) }); const tok = (await login.json()).token; if (!tok) { console.error('অ্যাডমিন লগইন ব্যর্থ'); process.exit(2); }
+  const H = { authorization: 'Bearer ' + tok };
+  const have = new Set((await (await fetch(base + '/api/admin/apps', { headers: H })).json()).apps.map(x => x.id));
+  let bad = 0;
+  for (const a of apps) {
+    const f = path.join(here, 'out', `${a.id}-${VERSION}.apk`); if (!fs.existsSync(f)) { console.log(`[${a.id}] APK নেই, বাদ`); continue; }
+    if (!have.has(a.id)) { const r = await fetch(base + '/api/admin/apps', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ ...entry(a), isNew: true, web: a.startUrl, minAndroid: 'Android 7', changeNote: 'প্রথম সংস্করণ।' }) }); if (!r.ok) { console.error(`[${a.id}] এন্ট্রি ব্যর্থ`, await r.text()); bad++; continue; } }
+    const r = await fetch(`${base}/api/admin/apps/${a.id}/apk?version=${VERSION}`, { method: 'POST', headers: H, body: fs.readFileSync(f) }); const j = await r.json();
+    if (!r.ok) { console.error(`[${a.id}] ✗ ${j.error}`); bad++; } else console.log(`[${a.id}] আপলোড → ${j.trust.state}`);
+  }
+  process.exit(bad ? 1 : 0);
+}

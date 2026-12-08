@@ -1,1 +1,8 @@
 data/
+factory/template/local.properties
+factory/template/.gradle/
+factory/template/app/build/
+factory/template/build/
+factory/out/
+*.jks
+*.keystore
