@@ -1,0 +1,40 @@
+# Zip Store ক্লায়েন্ট: JVM টেস্ট → release বিল্ড (আসল কী) → (ঐচ্ছিক) স্টোরে আপলোড।
+# Secrets: ZIP_KEYSTORE_B64, ZIP_KEYSTORE_PASSWORD, ZIP_KEY_ALIAS, ZIP_KEY_PASSWORD, STORE_URL, STORE_KEY_FP, ADMIN_KEY
+name: zip-store-client
+on:
+  workflow_dispatch:
+    inputs:
+      version_code: { description: 'versionCode (প্রতি রিলিজে বাড়ান)', required: true, default: '1' }
+      publish: { description: 'স্টোরে আপলোড করবেন? (true/false)', required: true, default: 'false' }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: npm test
+      - run: bash client/test/run.sh
+      - name: রিলিজ কী বসানো
+        run: echo "${{ secrets.ZIP_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+      - name: বিল্ড
+        env:
+          ZIP_KEYSTORE: ${{ runner.temp }}/release.jks
+          ZIP_KEYSTORE_PASSWORD: ${{ secrets.ZIP_KEYSTORE_PASSWORD }}
+          ZIP_KEY_ALIAS: ${{ secrets.ZIP_KEY_ALIAS }}
+          ZIP_KEY_PASSWORD: ${{ secrets.ZIP_KEY_PASSWORD }}
+          STORE_URL: ${{ secrets.STORE_URL }}
+          STORE_KEY_FP: ${{ secrets.STORE_KEY_FP }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        run: node client/build.mjs build
+      - name: স্টোরে আপলোড (স্ক্যান-গেটসহ)
+        if: ${{ inputs.publish == 'true' }}
+        env: { STORE_URL: '${{ secrets.STORE_URL }}', ADMIN_KEY: '${{ secrets.ADMIN_KEY }}' }
+        run: node client/build.mjs publish
+      - uses: actions/upload-artifact@v4
+        with: { name: zip-store-apk, path: client/out/*.apk }

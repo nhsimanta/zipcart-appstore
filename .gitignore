@@ -6,3 +6,8 @@ factory/template/build/
 factory/out/
 *.jks
 *.keystore
+client/local.properties
+client/.gradle/
+client/build/
+client/app/build/
+client/out/

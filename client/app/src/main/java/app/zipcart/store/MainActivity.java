@@ -1,0 +1,253 @@
+package app.zipcart.store;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.widget.BaseAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import org.json.JSONObject;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** Zip Store: তালিকা → বিবরণ → যাচাই-করে-ইনস্টল। কোনো বাহ্যিক লাইব্রেরি নেই; স্ক্রিন কোডে আঁকা (ছোট ও দ্রুত)। */
+public class MainActivity extends Activity {
+    private static final int BRAND = Color.parseColor("#0b5d3b");
+    private final ExecutorService bg = Executors.newFixedThreadPool(3);
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private Store store;
+    private final List<Store.Item> all = new ArrayList<>(), shown = new ArrayList<>();
+    private ListView list; private TextView banner; private EditText search; private BaseAdapter adapter;
+    private FrameLayout stage; private View detail; private Store.Item current;
+    private TextView dStatus; private ProgressBar dBar; private Button dMain, dSecond;
+    private volatile boolean busy; private long lastCheck;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        String url = getString(R.string.store_url);
+        store = new Store(this, url);
+        LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Color.parseColor("#f4f6f5"));
+        root.setOnApplyWindowInsetsListener((v, in) -> { v.setPadding(0, Build.VERSION.SDK_INT >= 30 ? in.getInsets(WindowInsets.Type.systemBars()).top : in.getSystemWindowInsetTop(), 0, Build.VERSION.SDK_INT >= 30 ? in.getInsets(WindowInsets.Type.systemBars()).bottom : in.getSystemWindowInsetBottom()); return in; });
+
+        LinearLayout head = new LinearLayout(this); head.setOrientation(LinearLayout.VERTICAL); head.setBackgroundColor(BRAND); head.setPadding(dp(16), dp(14), dp(16), dp(12));
+        head.addView(text("ZipCart অ্যাপ স্টোর", 20, Color.WHITE, true));
+        head.addView(text("প্রতিটি অ্যাপ প্রকাশের আগে ও ইনস্টলের সময় যাচাই হয়", 12, Color.parseColor("#cfe8dc"), false));
+        root.addView(head);
+
+        banner = text("", 13, Color.parseColor("#7a1f12"), true); banner.setBackgroundColor(Color.parseColor("#fdebe7")); banner.setPadding(dp(16), dp(10), dp(16), dp(10)); banner.setVisibility(View.GONE);
+        root.addView(banner);
+
+        search = new EditText(this); search.setHint("অ্যাপ খুঁজুন"); search.setSingleLine(true); search.setTextSize(15);
+        search.setBackground(round(Color.WHITE, 12, Color.parseColor("#d6dcd8"))); search.setPadding(dp(14), dp(10), dp(14), dp(10));
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2); sl.setMargins(dp(12), dp(10), dp(12), dp(6)); root.addView(search, sl);
+        search.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {} public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            public void afterTextChanged(Editable e) { filter(); }
+        });
+
+        stage = new FrameLayout(this);
+        list = new ListView(this); list.setDivider(null); list.setClipToPadding(false); list.setPadding(dp(12), dp(4), dp(12), dp(16));
+        adapter = new BaseAdapter() {
+            public int getCount() { return shown.size(); } public Object getItem(int i) { return shown.get(i); } public long getItemId(int i) { return i; }
+            public View getView(int i, View v, ViewGroup p) { return row(shown.get(i)); }
+        };
+        list.setAdapter(adapter); list.setOnItemClickListener((p, v, i, id) -> openDetail(shown.get(i)));
+        stage.addView(list); root.addView(stage, new LinearLayout.LayoutParams(-1, 0, 1f));
+        setContentView(root);
+        refresh(true);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        Installer.listener = (ok, pkg, msg) -> ui.post(() -> { busy = false; if (current != null) { say(msg, ok); renderDetail(); } refresh(false); });
+        if (!all.isEmpty()) bg.execute(() -> { store.inspectInstalled(all); ui.post(this::redraw); });
+    }
+    @Override protected void onPause() { super.onPause(); Installer.listener = null; }
+    @Override protected void onDestroy() { super.onDestroy(); bg.shutdownNow(); }
+    @Override public void onBackPressed() { if (detail != null) closeDetail(); else super.onBackPressed(); }
+
+    // ---------- ডেটা ----------
+    private void refresh(boolean first) {
+        if (first) banner(getString(R.string.loading), false);
+        bg.execute(() -> {
+            try {
+                List<Store.Item> l = store.load(); store.inspectInstalled(l);
+                try { store.check(l); lastCheck = System.currentTimeMillis(); } catch (Exception e) { /* যাচাই-সেবা না পেলে তালিকা তবু দেখাই */ }
+                ui.post(() -> { all.clear(); all.addAll(l); filter(); warnBanner(); });
+            } catch (Exception e) { ui.post(() -> banner("সংযোগ হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন", true)); }
+        });
+    }
+    private void redraw() { filter(); warnBanner(); if (current != null) renderDetail(); }
+    private void filter() {
+        String q = search.getText().toString().trim().toLowerCase(Locale.ROOT); shown.clear();
+        for (Store.Item it : all) if (q.isEmpty() || (it.name + " " + it.tagline + " " + it.pkg).toLowerCase(Locale.ROOT).contains(q)) shown.add(it);
+        adapter.notifyDataSetChanged();
+    }
+    private void warnBanner() {
+        int bad = 0, upd = 0;
+        for (Store.Item it : all) { if (it.checkStatus.equals("revoked") || it.checkStatus.equals("signer-mismatch")) bad++; else if (it.checkStatus.equals("update") || it.checkStatus.equals("update-required")) upd++; }
+        if (bad > 0) banner("⚠ আপনার ফোনের " + bn(bad) + "টি অ্যাপে নিরাপত্তা-সমস্যা ধরা পড়েছে — অ্যাপে ঢুকে দেখুন", true);
+        else if (upd > 0) banner(bn(upd) + "টি অ্যাপের নতুন সংস্করণ আছে", false);
+        else banner(null, false);
+    }
+    private void banner(String t, boolean bad) {
+        if (t == null) { banner.setVisibility(View.GONE); return; }
+        banner.setText(t); banner.setVisibility(View.VISIBLE);
+        banner.setBackgroundColor(Color.parseColor(bad ? "#fdebe7" : "#e8f3ec")); banner.setTextColor(Color.parseColor(bad ? "#7a1f12" : "#0b4d31"));
+    }
+
+    // ---------- তালিকার সারি ----------
+    private View row(Store.Item it) {
+        LinearLayout r = new LinearLayout(this); r.setOrientation(LinearLayout.HORIZONTAL); r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setBackground(round(Color.WHITE, 14, Color.parseColor("#e1e6e3"))); r.setPadding(dp(12), dp(12), dp(12), dp(12));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(0, dp(4), 0, dp(4)); r.setLayoutParams(new android.widget.AbsListView.LayoutParams(-1, -2));
+        FrameLayout w = new FrameLayout(this); w.setPadding(0, dp(2), 0, dp(2)); w.addView(r, lp);
+        r.addView(icon(it, 48));
+        LinearLayout mid = new LinearLayout(this); mid.setOrientation(LinearLayout.VERTICAL); mid.setPadding(dp(12), 0, dp(8), 0);
+        mid.addView(text(it.name, 16, Color.parseColor("#12201a"), true));
+        TextView t = text(it.tagline, 12, Color.parseColor("#5b6b63"), false); t.setMaxLines(2); mid.addView(t);
+        r.addView(mid, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView act = text(actionLabel(it), 13, it.live() ? BRAND : Color.parseColor("#8a948f"), true); act.setGravity(Gravity.CENTER); r.addView(act);
+        return w;
+    }
+    private String actionLabel(Store.Item it) {
+        if (!it.live() && !it.installed()) return "শীঘ্রই";
+        if (it.checkStatus.equals("revoked") || it.checkStatus.equals("signer-mismatch")) return "⚠ মুছুন";
+        if (it.installed()) return it.checkStatus.startsWith("update") ? "হালনাগাদ" : "ইনস্টল করা";
+        return "ইনস্টল";
+    }
+
+    // ---------- বিবরণ ----------
+    private void openDetail(Store.Item it) {
+        current = it; ScrollView sv = new ScrollView(this); sv.setBackgroundColor(Color.parseColor("#f4f6f5")); sv.setFillViewport(true);
+        LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(dp(16), dp(12), dp(16), dp(24)); sv.addView(col);
+        detail = sv; stage.addView(sv, new FrameLayout.LayoutParams(-1, -1)); search.setVisibility(View.GONE); renderDetail();
+    }
+    private void closeDetail() { stage.removeView(detail); detail = null; current = null; search.setVisibility(View.VISIBLE); }
+
+    private void renderDetail() {
+        if (detail == null || current == null) return;
+        Store.Item it = current; LinearLayout col = (LinearLayout) ((ScrollView) detail).getChildAt(0); col.removeAllViews();
+        Button back = button("← সব অ্যাপ", false); back.setOnClickListener(v -> closeDetail()); col.addView(back, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout h = new LinearLayout(this); h.setGravity(Gravity.CENTER_VERTICAL); h.setPadding(0, dp(10), 0, dp(10)); h.addView(icon(it, 72));
+        LinearLayout m = new LinearLayout(this); m.setOrientation(LinearLayout.VERTICAL); m.setPadding(dp(14), 0, 0, 0);
+        m.addView(text(it.name, 22, Color.parseColor("#12201a"), true)); m.addView(text("ZipCart", 13, Color.parseColor("#5b6b63"), false)); h.addView(m, new LinearLayout.LayoutParams(0, -2, 1f)); col.addView(h);
+
+        LinearLayout facts = new LinearLayout(this); facts.setOrientation(LinearLayout.HORIZONTAL);
+        facts.addView(fact("সংস্করণ", it.version.isEmpty() ? "—" : it.version)); facts.addView(fact("নিরাপত্তা", verdictBn(it))); facts.addView(fact("গ্রেড", it.grade.isEmpty() ? "—" : it.grade));
+        col.addView(facts);
+
+        if (!it.checkNote.isEmpty() && !it.checkStatus.equals("ok")) {
+            boolean bad = it.checkStatus.equals("revoked") || it.checkStatus.equals("signer-mismatch");
+            TextView n = text((bad ? "⚠ " : "ℹ ") + it.checkNote, 14, Color.parseColor(bad ? "#7a1f12" : "#0b4d31"), true); n.setBackground(round(Color.parseColor(bad ? "#fdebe7" : "#e8f3ec"), 10, 0)); n.setPadding(dp(12), dp(10), dp(12), dp(10));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2); p.topMargin = dp(10); col.addView(n, p);
+        }
+
+        dBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal); dBar.setMax(100); dBar.setVisibility(View.GONE);
+        dStatus = text("", 13, Color.parseColor("#33433b"), false);
+        dMain = button(mainLabel(it), true); dMain.setEnabled(canAct(it) && !busy);
+        dMain.setOnClickListener(v -> onMain(it));
+        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(-1, dp(48)); mp.topMargin = dp(12); col.addView(dMain, mp);
+        col.addView(dBar, new LinearLayout.LayoutParams(-1, -2)); col.addView(dStatus);
+        dSecond = null;
+        if (it.installed()) {
+            dSecond = button(it.checkStatus.equals("revoked") || it.checkStatus.equals("signer-mismatch") ? "এখনই মুছে ফেলুন" : "মুছে ফেলুন", false);
+            dSecond.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + it.pkg))));
+            LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, dp(44)); sp.topMargin = dp(6); col.addView(dSecond, sp);
+        }
+        col.addView(heading("বিবরণ")); col.addView(text(it.description.isEmpty() ? it.tagline : it.description, 14, Color.parseColor("#24332b"), false));
+        if (!it.perms.isEmpty()) { col.addView(heading("অ্যাপ যা ব্যবহার করবে")); for (String p : it.perms) col.addView(text("• " + p, 14, Color.parseColor("#24332b"), false)); }
+        Button web = button("নিরাপত্তা-বিবরণ ও অভিযোগ (ওয়েবে)", false);
+        web.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.store_url).replaceAll("/+$", "") + "/a/" + it.id))));
+        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(-1, dp(44)); wp.topMargin = dp(14); col.addView(web, wp);
+        col.addView(text("ইনস্টলের আগে ফাইলের SHA-256 ও স্টোরের ডিজিটাল স্বাক্ষর এই ফোনেই মেলানো হয়; না মিললে ইনস্টল হয় না। এটি Google Play Protect-এর বিকল্প নয়।", 11, Color.parseColor("#6b7a72"), false));
+    }
+
+    private boolean canAct(Store.Item it) {
+        if (it.pkg.isEmpty()) return false;
+        if (it.checkStatus.equals("revoked") || it.checkStatus.equals("signer-mismatch")) return false;
+        return it.live() || it.installed();
+    }
+    private String mainLabel(Store.Item it) {
+        if (it.checkStatus.equals("revoked") || it.checkStatus.equals("signer-mismatch")) return "ইনস্টল বন্ধ";
+        if (!it.live() && !it.installed()) return "শীঘ্রই আসছে";
+        if (it.installed() && it.checkStatus.startsWith("update") && it.live()) return "হালনাগাদ করুন";
+        if (it.installed()) return "খুলুন";
+        return "যাচাই করে ইনস্টল";
+    }
+    private void onMain(Store.Item it) {
+        if (it.installed() && !(it.checkStatus.startsWith("update") && it.live())) {
+            Intent l = getPackageManager().getLaunchIntentForPackage(it.pkg);
+            if (l != null) startActivity(l); else say("অ্যাপ খোলা গেল না", false);
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            say("প্রথমে \"এই উৎস থেকে অ্যাপ ইনস্টল\" অনুমতি দিন, তারপর ফিরে এসে আবার চাপুন।", false);
+            startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); return;
+        }
+        if (busy) return; busy = true; dMain.setEnabled(false); dBar.setVisibility(View.VISIBLE); dBar.setProgress(0);
+        bg.execute(() -> {
+            try {
+                ui.post(() -> say("যাচাই-তথ্য আনা হচ্ছে…", true));
+                JSONObject rel = store.release(it.id);
+                if (!rel.optString("package").equals(it.pkg)) throw new SecurityException("প্যাকেজ-নাম মেলেনি — বন্ধ");
+                ui.post(() -> say("✓ স্টোরের স্বাক্ষর মিলেছে। নামছে…", true));
+                File f = store.download(rel, (got, total) -> ui.post(() -> { dBar.setProgress((int) (got * 100 / Math.max(1, total))); say(String.format(Locale.ROOT, "নামছে… %.1f / %.1f MB", got / 1048576.0, total / 1048576.0), true); }));
+                ui.post(() -> { dBar.setProgress(100); say("✓ SHA-256 মিলেছে। ইনস্টল শুরু হচ্ছে — ফোনের নিশ্চিতকরণ দেখলে \"ইনস্টল\" চাপুন।", true); });
+                Installer.install(this, f, it.pkg);
+            } catch (Exception e) {
+                ui.post(() -> { busy = false; say(e.getMessage() == null ? "ব্যর্থ হয়েছে" : e.getMessage(), false); dBar.setVisibility(View.GONE); if (dMain != null) dMain.setEnabled(true); });
+            }
+        });
+    }
+    private void say(String t, boolean ok) { if (dStatus != null) { dStatus.setText(t); dStatus.setTextColor(Color.parseColor(ok ? "#0b4d31" : "#7a1f12")); } }
+
+    // ---------- ছোট সাহায্যকারী ----------
+    private String verdictBn(Store.Item it) { switch (it.verdict) { case "safe": return "নিরাপদ"; case "review": return it.state.equals("approved") ? "অনুমোদিত" : "পর্যালোচনায়"; case "blocked": return "বন্ধ"; default: return "—"; } }
+    private View fact(String k, String v) {
+        LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER); c.setBackground(round(Color.WHITE, 10, Color.parseColor("#e1e6e3"))); c.setPadding(dp(6), dp(8), dp(6), dp(8));
+        c.addView(text(v, 15, Color.parseColor("#12201a"), true)); c.addView(text(k, 11, Color.parseColor("#6b7a72"), false));
+        ((TextView) c.getChildAt(0)).setGravity(Gravity.CENTER); ((TextView) c.getChildAt(1)).setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1f); p.setMargins(dp(3), 0, dp(3), 0); c.setLayoutParams(p); return c;
+    }
+    private TextView heading(String t) { TextView h = text(t, 16, Color.parseColor("#12201a"), true); h.setPadding(0, dp(16), 0, dp(4)); return h; }
+    private View icon(Store.Item it, int size) {
+        TextView t = new TextView(this); String n = it.name.trim(); t.setText(n.isEmpty() ? "Z" : n.substring(0, n.offsetByCodePoints(0, 1))); t.setTextColor(Color.WHITE); t.setTypeface(Typeface.DEFAULT_BOLD); t.setGravity(Gravity.CENTER); t.setTextSize(size / 2.4f);
+        int c; try { c = Color.parseColor(it.color); } catch (Exception e) { c = BRAND; }
+        t.setBackground(round(c, size / 4, 0)); t.setLayoutParams(new LinearLayout.LayoutParams(dp(size), dp(size))); return t;
+    }
+    private TextView text(String s, int sp, int color, boolean bold) { TextView t = new TextView(this); t.setText(s); t.setTextSize(sp); t.setTextColor(color); if (bold) t.setTypeface(Typeface.DEFAULT_BOLD); return t; }
+    private Button button(String s, boolean primary) {
+        Button b = new Button(this); b.setText(s); b.setAllCaps(false); b.setTextSize(15); b.setTextColor(primary ? Color.WHITE : BRAND);
+        b.setBackground(primary ? round(BRAND, 12, 0) : round(Color.WHITE, 12, BRAND)); return b;
+    }
+    private GradientDrawable round(int fill, int radiusDp, int stroke) {
+        GradientDrawable g = new GradientDrawable(); g.setColor(fill); g.setCornerRadius(dp(radiusDp)); if (stroke != 0) g.setStroke(dp(1), stroke); return g;
+    }
+    private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+    private static String bn(int n) { StringBuilder s = new StringBuilder(); for (char c : String.valueOf(n).toCharArray()) s.append((char) ('০' + (c - '0'))); return s.toString(); }
+}

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <queries>
+    <package android:name="app.mihrab.mosque"/>
+    <package android:name="app.zipcart.bhumi"/>
+    <package android:name="app.zipcart.bhumi.agent"/>
+    <package android:name="app.zipcart.bhumi.seller"/>
+    <package android:name="app.zipcart.chikitsa"/>
+    <package android:name="app.zipcart.chikitsa.agent"/>
+    <package android:name="app.zipcart.chikitsa.hospital"/>
+    <package android:name="app.zipcart.creator"/>
+    <package android:name="app.zipcart.jatra"/>
+    <package android:name="app.zipcart.jatra.driver"/>
+    <package android:name="app.zipcart.jatra.operator"/>
+    <package android:name="app.zipcart.jontro"/>
+    <package android:name="app.zipcart.jontro.agent"/>
+    <package android:name="app.zipcart.jontro.owner"/>
+    <package android:name="app.zipcart.kormi"/>
+    <package android:name="app.zipcart.kormi.agent"/>
+    <package android:name="app.zipcart.kormi.worker"/>
+    <package android:name="app.zipcart.krishi"/>
+    <package android:name="app.zipcart.krishi.agent"/>
+    <package android:name="app.zipcart.krishi.seller"/>
+    <package android:name="app.zipcart.lpage"/>
+    <package android:name="app.zipcart.nirman"/>
+    <package android:name="app.zipcart.nirman.agent"/>
+    <package android:name="app.zipcart.nirman.supplier"/>
+    <package android:name="app.zipcart.pashu"/>
+    <package android:name="app.zipcart.pashu.agent"/>
+    <package android:name="app.zipcart.pashu.seller"/>
+    <package android:name="app.zipcart.poramorsho"/>
+    <package android:name="app.zipcart.poramorsho.agent"/>
+    <package android:name="app.zipcart.poramorsho.consultant"/>
+    <package android:name="app.zipcart.poshak"/>
+    <package android:name="app.zipcart.poshak.agent"/>
+    <package android:name="app.zipcart.poshak.seller"/>
+    <package android:name="app.zipcart.prochar"/>
+    <package android:name="app.zipcart.prochar.agent"/>
+    <package android:name="app.zipcart.rentals"/>
+    <package android:name="app.zipcart.shop"/>
+    <package android:name="app.zipcart.shop.agent"/>
+    <package android:name="app.zipcart.store"/>
+    <package android:name="org.tajweedsathi.tajweed_sathi"/>
+  </queries>
+  <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:allowBackup="false"
+      android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security" android:supportsRtl="true"
+      android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+    <activity android:name="app.zipcart.store.MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <receiver android:name="app.zipcart.store.Installer" android:exported="false"/>
+  </application>
+</manifest>

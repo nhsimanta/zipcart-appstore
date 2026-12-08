@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+def p = { k, d -> project.hasProperty(k) ? project.property(k) : d }
+android {
+  namespace 'app.zipcart.store'
+  compileSdk 35
+  defaultConfig {
+    applicationId 'app.zipcart.store'
+    minSdk 24
+    targetSdk 35
+    versionCode Integer.parseInt(p('versionCode', '1'))
+    versionName p('versionName', '1.0.0')
+    // স্টোরের ঠিকানা (শুধু https) ও স্টোরের স্বাক্ষর-কী-র SHA-256 (ফাঁকা হলে প্রথমবার পিন হয়; রিলিজে দিন — /api/store-key-র fingerprint)
+    resValue 'string', 'store_url', p('storeUrl', 'https://store.example.com')
+    resValue 'string', 'store_key_fp', p('storeKeyFp', '')
+    resValue 'string', 'app_ver', p('versionName', '1.0.0')
+    resValue 'string', 'app_name', 'ZipCart অ্যাপ স্টোর'
+    resValue 'color', 'brand', '#0b5d3b'
+  }
+  signingConfigs { release {
+    if (System.getenv('ZIP_KEYSTORE')) { storeFile file(System.getenv('ZIP_KEYSTORE')); storePassword System.getenv('ZIP_KEYSTORE_PASSWORD'); keyAlias System.getenv('ZIP_KEY_ALIAS'); keyPassword System.getenv('ZIP_KEY_PASSWORD') }
+  } }
+  buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'; signingConfig signingConfigs.release; debuggable false } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  lint { abortOnError false; checkReleaseBuilds false }
+}

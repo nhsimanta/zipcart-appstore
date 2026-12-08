@@ -11,3 +11,8 @@
 - অ্যাডমিন: `public/admin.html|js|css`, API `/api/admin/*` (Bearer সেশন, কুকি নেই)। `ADMIN_KEY` env ছাড়া বন্ধ। লাইভ ক্যাটালগ `data/catalog.json` (প্রথমবার `catalog.json` থেকে বীজ)। `STORE_DATA` = ডেটা ফোল্ডার।
 - **নিরাপত্তা-গেট (২০২৬-১২-০৮):** প্রতিটি APK `lib/`-এর স্ক্যান + নীতি পার হয়ে তবে ডাউনলোডযোগ্য (safe বা কারণসহ অনুমোদিত); `/apk/` গেট এড়িয়ে কখনো সরাসরি সার্ভ করবেন না। রিপোর্ট/অনুমোদন (অ্যাপ-আইডি + SHA-256) জোড়ায় বাঁধা। নতুন নিয়ম = `lib/risk.js` + `test-scan.mjs`। বিস্তারিত `PLAN.md`; অ্যাপ ফ্যাক্টরি `factory/README.md` (রিলিজ `.jks` রিপোতে নয়)। `npm test` = স্ক্যানার + স্টোর।
 - Env: `ADMIN_KEY`, `STORE_DATA`, `STORE_ORIGIN`, `STORE_SIGNING_KEY` (Ed25519 PEM), `STORE_PACKAGE_PREFIXES`, `TRUST_PROXY`, `MAX_APK_MB`, `PORT`।
+
+## Zip Store ক্লায়েন্ট (`client/`)
+- নেটিভ Java, লাইব্রেরি-হীন, প্যাকেজ `app.zipcart.store`। `QUERY_ALL_PACKAGES` চাওয়া যাবে না: স্টোরের অ্যাপ যোগ হলে `node client/gen-manifest.mjs` চালিয়ে `<queries>` হালনাগাদ করুন।
+- স্বাক্ষর-যাচাইয়ের `Canon.java` সার্ভারের `canon()`-এর (lib/trust.js) সঙ্গে হুবহু মিলতে হবে; সার্ভারের স্বাক্ষর-ফরম্যাট বদলালে `bash client/test/run.sh` চালান।
+- ডাউনলোড শুধু স্টোরের নিজের https হোস্ট থেকে; `STORE_KEY_FP` রিলিজ বিল্ডে দিন।
