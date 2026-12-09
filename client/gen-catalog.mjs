@@ -3,9 +3,9 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { svg, vector, png } from '../factory/lib-icons.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), f = path.join(root, 'catalog.json'), c = JSON.parse(fs.readFileSync(f, 'utf8'));
-fs.writeFileSync(path.join(root, 'public/icons/zip-store.svg'), svg('cart', '#0b5d3b'));
-fs.writeFileSync(path.join(root, 'public/icons/og-zip-store.png'), png('cart', '#0b5d3b', 1200, 630, { rounded: false, fit: 630 }));
-fs.writeFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'app/src/main/res/drawable/ic_fg.xml'), vector('cart', '#0b5d3b'));
+fs.writeFileSync(path.join(root, 'public/icons/zip-store.svg'), svg('bag', '#0b5d3b'));
+fs.writeFileSync(path.join(root, 'public/icons/og-zip-store.png'), png('bag', '#0b5d3b', 1200, 630, { rounded: false, fit: 630 }));
+fs.writeFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'app/src/main/res/drawable/ic_fg.xml'), vector('bag', '#0b5d3b'));
 const today = new Date().toISOString().slice(0, 10);
 const e = {
   id: 'zip-store', name: 'Zip Store', tagline: 'ZipCart-এর সব অ্যাপ এক জায়গায় — যাচাই করে ইনস্টল ও হালনাগাদ',

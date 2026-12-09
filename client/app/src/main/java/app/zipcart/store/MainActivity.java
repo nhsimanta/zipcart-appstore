@@ -3,7 +3,10 @@ package app.zipcart.store;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
+import android.util.LruCache;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
@@ -245,10 +248,26 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1f); p.setMargins(dp(3), 0, dp(3), 0); c.setLayoutParams(p); return c;
     }
     private TextView heading(String t) { TextView h = text(t, 16, Color.parseColor("#12201a"), true); h.setPadding(0, dp(16), 0, dp(4)); return h; }
+    private final LruCache<String, Bitmap> icons = new LruCache<>(60);
+    /** বিষয়ভিত্তিক আইকন (PNG) নামিয়ে দেখায়; না এলে প্রথম অক্ষরের রঙিন বর্গ থাকে */
     private View icon(Store.Item it, int size) {
-        TextView t = new TextView(this); String n = it.name.trim(); t.setText(n.isEmpty() ? "Z" : n.substring(0, n.offsetByCodePoints(0, 1))); t.setTextColor(Color.WHITE); t.setTypeface(Typeface.DEFAULT_BOLD); t.setGravity(Gravity.CENTER); t.setTextSize(size / 2.4f);
+        final android.widget.ImageView iv = new android.widget.ImageView(this);
+        iv.setLayoutParams(new LinearLayout.LayoutParams(dp(size), dp(size))); iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        final String key = it.id; Bitmap hit = icons.get(key);
+        if (hit != null) { iv.setImageBitmap(hit); return iv; }
+        iv.setImageDrawable(letterIcon(it, size));
+        bg.execute(() -> {
+            try {
+                byte[] b = store.api.bytes("/icons/" + key + ".png");
+                Bitmap bm = BitmapFactory.decodeByteArray(b, 0, b.length);
+                if (bm != null) { icons.put(key, bm); runOnUiThread(() -> iv.setImageBitmap(bm)); }
+            } catch (Exception ignore) { /* অক্ষর-আইকনই থাকবে */ }
+        });
+        return iv;
+    }
+    private android.graphics.drawable.Drawable letterIcon(Store.Item it, int size) {
         int c; try { c = Color.parseColor(it.color); } catch (Exception e) { c = BRAND; }
-        t.setBackground(round(c, size / 4, 0)); t.setLayoutParams(new LinearLayout.LayoutParams(dp(size), dp(size))); return t;
+        return round(c, size / 4, 0);
     }
     private TextView text(String s, int sp, int color, boolean bold) { TextView t = new TextView(this); t.setText(s); t.setTextSize(sp); t.setTextColor(color); if (bold) t.setTypeface(Typeface.DEFAULT_BOLD); return t; }
     private Button button(String s, boolean primary) {

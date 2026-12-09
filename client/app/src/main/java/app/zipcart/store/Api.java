@@ -41,6 +41,15 @@ final class Api {
         return o.toByteArray();
     }
 
+    /** স্টোরের নিজের হোস্ট থেকে ছোট ছবি (আইকন) নামায়; সর্বোচ্চ ১ MB */
+    byte[] bytes(String path) throws Exception {
+        HttpURLConnection c = open(base + path, "GET");
+        try {
+            if (c.getResponseCode() >= 300) throw new IllegalStateException("ছবি নেই");
+            return readAll(c.getInputStream(), 1 << 20);
+        } finally { c.disconnect(); }
+    }
+
     JSONObject json(String path, JSONObject body) throws Exception {
         HttpURLConnection c = open(base + path, body == null ? "GET" : "POST");
         try {

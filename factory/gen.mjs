@@ -6,7 +6,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expand, HOST, VERSION, VERSION_CODE } from './apps.mjs';
-import { svg, vector, png } from './lib-icons.mjs';
+import { svg, vector, png, SEED_ICONS } from './lib-icons.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
 const [cmd = 'catalog', ...ids] = process.argv.slice(2);
 const apps = expand().filter(a => !ids.length || ids.includes(a.id));
@@ -44,13 +44,19 @@ if (cmd === 'catalog') {
   fs.mkdirSync(path.join(root, 'public/icons'), { recursive: true });
   let added = 0, kept = 0;
   for (const a of apps) {
-    fs.writeFileSync(path.join(root, `public/icons/${a.id}.svg`), svg(a.glyph, a.color));
-    fs.writeFileSync(path.join(root, `public/icons/og-${a.id}.png`), png(a.glyph, a.color, 1200, 630, { rounded: false, fit: 630 }));
+    fs.writeFileSync(path.join(root, `public/icons/${a.id}.svg`), svg(a.glyph, a.color, a.role));
+    fs.writeFileSync(path.join(root, `public/icons/${a.id}.png`), png(a.glyph, a.color, 192, 192, { role: a.role }));
+    fs.writeFileSync(path.join(root, `public/icons/og-${a.id}.png`), png(a.glyph, a.color, 1200, 630, { rounded: false, fit: 630, role: a.role }));
     const e = entry(a), i = c.apps.findIndex(x => x.id === a.id);
     if (i < 0) { c.apps.push(e); added++; } else { const o = c.apps[i]; c.apps[i] = { ...e, status: o.status, platforms: { ...e.platforms, android: o.platforms?.android || e.platforms.android, web: o.platforms?.web?.url ? o.platforms.web : e.platforms.web }, version: o.version, changelog: o.changelog || e.changelog, updated: o.updated }; kept++; }
     if (!c.categories.includes(a.category)) c.categories.push(a.category);
   }
-  fs.writeFileSync(path.join(root, 'public/og-default.png'), png('cart', '#0b5d3b', 1200, 630, { rounded: false, fit: 630 }));
+  for (const [id, glyph, color] of SEED_ICONS) {
+    fs.writeFileSync(path.join(root, `public/icons/${id}.svg`), svg(glyph, color));
+    fs.writeFileSync(path.join(root, `public/icons/${id}.png`), png(glyph, color, 192, 192));
+    fs.writeFileSync(path.join(root, `public/icons/og-${id}.png`), png(glyph, color, 1200, 630, { rounded: false, fit: 630 }));
+  }
+  fs.writeFileSync(path.join(root, 'public/og-default.png'), png('bag', '#0b5d3b', 1200, 630, { rounded: false, fit: 630 }));
   fs.writeFileSync(f, JSON.stringify(c, null, 2) + '\n');
   console.log(`catalog: ${added} নতুন, ${kept} হালনাগাদ, মোট ${c.apps.length}`);
 }
@@ -61,7 +67,7 @@ if (cmd === 'build') {
   fs.writeFileSync(path.join(tpl, 'local.properties'), `sdk.dir=${process.env.ANDROID_HOME || '/opt/android-sdk'}\n`);
   let fail = 0;
   for (const a of apps) {
-    fs.writeFileSync(path.join(tpl, 'app/src/main/res/drawable/ic_fg.xml'), vector(a.glyph, a.color));
+    fs.writeFileSync(path.join(tpl, 'app/src/main/res/drawable/ic_fg.xml'), vector(a.glyph, a.color, a.role));
     const e = entry(a), P = k => (a.perms?.[k] ? 'true' : 'false');
     const args = ['-q', 'assembleRelease', `-PappId=${a.package}`, `-PappName=${a.name}`, `-PstartUrl=${a.startUrl}`, `-Phosts=${a.hosts.join(',')}`, `-Pcolor=${a.color}`, `-PversionCode=${process.env.VERSION_CODE || VERSION_CODE}`, `-PversionName=${VERSION}`, `-Pcamera=${P('camera')}`, `-Plocation=${P('location')}`, `-Pmic=${P('mic')}`];
     let ok = false;
