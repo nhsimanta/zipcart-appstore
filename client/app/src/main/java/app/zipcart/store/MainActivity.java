@@ -165,7 +165,7 @@ public class MainActivity extends Activity {
         m.addView(text(it.name, 22, Color.parseColor("#12201a"), true)); m.addView(text("ZipCart", 13, Color.parseColor("#5b6b63"), false)); h.addView(m, new LinearLayout.LayoutParams(0, -2, 1f)); col.addView(h);
 
         LinearLayout facts = new LinearLayout(this); facts.setOrientation(LinearLayout.HORIZONTAL);
-        facts.addView(fact("সংস্করণ", it.version.isEmpty() ? "—" : it.version)); facts.addView(fact("নিরাপত্তা", verdictBn(it))); facts.addView(fact("গ্রেড", it.grade.isEmpty() ? "—" : it.grade));
+        facts.addView(fact("সংস্করণ", it.version.isEmpty() ? "—" : it.version)); facts.addView(fact("নিরাপত্তা", verdictBn(it), isBad(it))); facts.addView(fact("গ্রেড", isBad(it) || it.grade.isEmpty() ? "—" : it.grade));
         col.addView(facts);
 
         if (!it.checkNote.isEmpty() && !it.checkStatus.equals("ok")) {
@@ -176,7 +176,7 @@ public class MainActivity extends Activity {
 
         dBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal); dBar.setMax(100); dBar.setVisibility(View.GONE);
         dStatus = text("", 13, Color.parseColor("#33433b"), false);
-        dMain = button(mainLabel(it), true); dMain.setEnabled(canAct(it) && !busy);
+        dMain = button(mainLabel(it), true); dMain.setEnabled(canAct(it) && !busy); if (!canAct(it)) { dMain.setBackground(round(Color.parseColor("#c9d1cd"), 12, 0)); dMain.setTextColor(Color.parseColor("#5b6b63")); }
         dMain.setOnClickListener(v -> onMain(it));
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(-1, dp(48)); mp.topMargin = dp(12); col.addView(dMain, mp);
         col.addView(dBar, new LinearLayout.LayoutParams(-1, -2)); col.addView(dStatus);
@@ -234,10 +234,13 @@ public class MainActivity extends Activity {
     private void say(String t, boolean ok) { if (dStatus != null) { dStatus.setText(t); dStatus.setTextColor(Color.parseColor(ok ? "#0b4d31" : "#7a1f12")); } }
 
     // ---------- ছোট সাহায্যকারী ----------
-    private String verdictBn(Store.Item it) { switch (it.verdict) { case "safe": return "নিরাপদ"; case "review": return it.state.equals("approved") ? "অনুমোদিত" : "পর্যালোচনায়"; case "blocked": return "বন্ধ"; default: return "—"; } }
-    private View fact(String k, String v) {
+    private boolean isBad(Store.Item it) { return it.checkStatus.equals("revoked") || it.checkStatus.equals("signer-mismatch"); }
+    /** ফোনে-থাকা কপিতে সমস্যা ধরা পড়লে স্টোরের আসল ফাইলের "নিরাপদ" রায় না দেখিয়ে সমস্যাটাই দেখাই */
+    private String verdictBn(Store.Item it) { if (it.checkStatus.equals("revoked")) return "প্রত্যাহার"; if (it.checkStatus.equals("signer-mismatch")) return "সন্দেহজনক"; switch (it.verdict) { case "safe": return "নিরাপদ"; case "review": return it.state.equals("approved") ? "অনুমোদিত" : "পর্যালোচনায়"; case "blocked": return "বন্ধ"; default: return "—"; } }
+    private View fact(String k, String v) { return fact(k, v, false); }
+    private View fact(String k, String v, boolean bad) {
         LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER); c.setBackground(round(Color.WHITE, 10, Color.parseColor("#e1e6e3"))); c.setPadding(dp(6), dp(8), dp(6), dp(8));
-        c.addView(text(v, 15, Color.parseColor("#12201a"), true)); c.addView(text(k, 11, Color.parseColor("#6b7a72"), false));
+        c.addView(text(v, 15, Color.parseColor(bad ? "#b3261e" : "#12201a"), true)); c.addView(text(k, 11, Color.parseColor("#6b7a72"), false));
         ((TextView) c.getChildAt(0)).setGravity(Gravity.CENTER); ((TextView) c.getChildAt(1)).setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1f); p.setMargins(dp(3), 0, dp(3), 0); c.setLayoutParams(p); return c;
     }
