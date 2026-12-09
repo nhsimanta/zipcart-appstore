@@ -30,6 +30,11 @@ jobs:
           for i in $(seq 1 20); do curl -sf http://127.0.0.1:8099/api/apps >/dev/null && break; sleep 1; done
           STORE_URL=http://127.0.0.1:8099 node factory/gen.mjs publish shop krishi pashu
           STORE_URL=http://127.0.0.1:8099 node client/ci/seed-store.mjs shop krishi pashu
+      - name: নকল-সাইনার পরীক্ষার APK (একই প্যাকেজ, অন্য কী-তে সাইন; স্টোরে আপলোড হয় না)
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/fake.jks" -alias fake -keyalg RSA -keysize 2048 -validity 30 -storepass fakepass123 -keypass fakepass123 -dname "CN=attacker"
+          ZIP_KEYSTORE="$RUNNER_TEMP/fake.jks" ZIP_KEYSTORE_PASSWORD=fakepass123 ZIP_KEY_ALIAS=fake ZIP_KEY_PASSWORD=fakepass123 node factory/gen.mjs build pashu
+          mkdir -p client/out && cp factory/out/pashu-1.0.0.apk client/out/pashu-fake.apk
       - name: debug APK (স্টোর = এমুলেটরের হোস্ট)
         run: cd client && gradle -q assembleDebug -PstoreUrl=http://10.0.2.2:8099
       - name: KVM চালু
