@@ -113,6 +113,7 @@ final class Store {
 
     // ---------- যাচাই-করা রিলিজ ----------
     JSONObject release(String id) throws Exception {
+        if (!id.matches("[a-z0-9-]{2,60}")) throw new SecurityException("অ্যাপ-আইডি ভুল");
         JSONObject rel;
         try { rel = api.json("/api/apps/" + id + "/release", null); }
         catch (Api.ApiError e) { throw new IllegalStateException(e.code == 404 ? "এই অ্যাপের ডাউনলোড এখন চালু নেই" : e.getMessage()); }
@@ -125,6 +126,21 @@ final class Store {
             throw new SecurityException("রিলিজ-তথ্য ভুল");
         if (!rel.optString("package").matches("[A-Za-z0-9_.]{3,150}")) throw new SecurityException("প্যাকেজ-নাম ভুল");
         return rel;
+    }
+
+    /** ইনস্টলের আগে ফাইলটির ভেতরের প্যাকেজ-নাম, সংস্করণ ও সাইনার স্বাক্ষরিত রিলিজ-তথ্যের সঙ্গে মেলায় (দ্বিতীয় স্তর) */
+    private void verifyArchive(File f, JSONObject rel) throws Exception {
+        android.content.pm.PackageManager pm = ctx.getPackageManager();
+        boolean v28 = android.os.Build.VERSION.SDK_INT >= 28;
+        android.content.pm.PackageInfo pi = pm.getPackageArchiveInfo(f.getPath(), v28 ? android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES : android.content.pm.PackageManager.GET_SIGNATURES);
+        if (pi == null) throw new SecurityException("✗ ফাইলটি সঠিক APK নয় — ইনস্টল বন্ধ");
+        if (!rel.getString("package").equals(pi.packageName)) throw new SecurityException("✗ ফাইলের প্যাকেজ-নাম রিলিজ-তথ্যের সঙ্গে মেলেনি — ইনস্টল বন্ধ");
+        long vc = android.os.Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+        if (vc != rel.optLong("versionCode")) throw new SecurityException("✗ ফাইলের সংস্করণ রিলিজ-তথ্যের সঙ্গে মেলেনি — ইনস্টল বন্ধ");
+        String want = rel.optString("signerSha256").toLowerCase();
+        if (want.isEmpty()) throw new SecurityException("✗ রিলিজে সাইনার-তথ্য নেই — ইনস্টল বন্ধ");
+        android.content.pm.Signature[] sg = v28 ? (pi.signingInfo == null ? null : pi.signingInfo.getApkContentsSigners()) : pi.signatures;
+        if (sg == null || sg.length != 1 || !hex(MessageDigest.getInstance("SHA-256").digest(sg[0].toByteArray())).equals(want)) throw new SecurityException("✗ ফাইলের সাইনার স্টোরের যাচাই-করা সাইনারের সঙ্গে মেলেনি — ইনস্টল বন্ধ");
     }
 
     /** নামিয়ে SHA-256 ও আকার মেলায়। না মিললে ফাইল মুছে ব্যতিক্রম দেয়। */
@@ -147,6 +163,7 @@ final class Store {
             if (got != size || !hex(md.digest()).equals(rel.getString("sha256"))) { part.delete(); throw new SecurityException("✗ ফাইল মেলেনি (পথে বদলে যেতে পারে) — ইনস্টল করা হয়নি"); }
         } catch (Exception e) { part.delete(); throw e; } finally { c.disconnect(); }
         if (!part.renameTo(fin)) throw new IllegalStateException("ফাইল রাখা গেল না");
+        try { verifyArchive(fin, rel); } catch (Exception e) { fin.delete(); throw e; }
         try { api.json("/api/apps/" + rel.getString("id") + "/get?k=android", new JSONObject()); } catch (Exception ignore) { /* গণনা জরুরি নয় */ }
         return fin;
     }

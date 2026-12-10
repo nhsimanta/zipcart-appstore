@@ -44,7 +44,7 @@ public final class Installer extends BroadcastReceiver {
             if (confirm != null) { confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(confirm); }
             return;
         }
-        if (file != null) new File(file).delete();
+        if (file != null) { try { File cf = new File(file).getCanonicalFile(), root = new File(c.getCacheDir(), "apk").getCanonicalFile(); if (cf.getPath().startsWith(root.getPath() + File.separator)) cf.delete(); } catch (Exception ignore) { } }
         boolean ok = st == PackageInstaller.STATUS_SUCCESS;
         String msg = ok ? "ইনস্টল হয়েছে" : reason(st, in.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
         Listener l = listener;

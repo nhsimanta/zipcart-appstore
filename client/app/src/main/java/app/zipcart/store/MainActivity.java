@@ -179,7 +179,7 @@ public class MainActivity extends Activity {
 
         dBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal); dBar.setMax(100); dBar.setVisibility(View.GONE);
         dStatus = text("", 13, Color.parseColor("#33433b"), false);
-        dMain = button(mainLabel(it), true); dMain.setEnabled(canAct(it) && !busy); if (!canAct(it)) { dMain.setBackground(round(Color.parseColor("#c9d1cd"), 12, 0)); dMain.setTextColor(Color.parseColor("#5b6b63")); }
+        dMain = button(mainLabel(it), true); dMain.setFilterTouchesWhenObscured(true); dMain.setEnabled(canAct(it) && !busy); if (!canAct(it)) { dMain.setBackground(round(Color.parseColor("#c9d1cd"), 12, 0)); dMain.setTextColor(Color.parseColor("#5b6b63")); }
         dMain.setOnClickListener(v -> onMain(it));
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(-1, dp(48)); mp.topMargin = dp(12); col.addView(dMain, mp);
         col.addView(dBar, new LinearLayout.LayoutParams(-1, -2)); col.addView(dStatus);
