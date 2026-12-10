@@ -1,0 +1,46 @@
+# compiler: R8
+# compiler_version: 8.7.18
+# min_api: 24
+# common_typos_disable
+# {"id":"com.android.tools.r8.mapping","version":"2.2"}
+# pg_map_id: 45f1583
+# pg_map_hash: SHA-256 45f15835d06c2876e8e27207b76caa5cdc58241bb718e18c165ddd4310be77ac
+app.zipcart.shell.MainActivity -> app.zipcart.shell.MainActivity:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    android.webkit.WebView web -> a
+    android.widget.ProgressBar bar -> b
+    android.webkit.ValueCallback chooser -> c
+    java.lang.String[] hosts -> d
+    android.webkit.PermissionRequest pendingWeb -> e
+    int $r8$clinit -> f
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:1:void <init>():17:17 -> <init>
+    1:3:boolean ok(android.net.Uri):72:74 -> a
+    4:22:void onActivityResult(int,int,android.content.Intent):78:78 -> onActivityResult
+    1:1:void onBackPressed():83:83 -> onBackPressed
+    1:12:void onCreate(android.os.Bundle):21:32 -> onCreate
+    13:13:void onCreate(android.os.Bundle):44:44 -> onCreate
+    14:16:void onCreate(android.os.Bundle):67:69 -> onCreate
+    1:1:void onRequestPermissionsResult(int,java.lang.String[],int[]):81:81 -> onRequestPermissionsResult
+app.zipcart.shell.MainActivity$$ExternalSyntheticApiModelOutline0 -> a.a:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    1:1:void a.MainActivity$$ExternalSyntheticApiModelOutline0.m(android.webkit.WebSettings):0:0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+app.zipcart.shell.MainActivity$1 -> a.b:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    app.zipcart.shell.MainActivity this$0 -> a
+    1:6:void <init>(app.zipcart.shell.MainActivity):32:32 -> <init>
+    1:16:void onReceivedError(android.webkit.WebView,android.webkit.WebResourceRequest,android.webkit.WebResourceError):40:40 -> onReceivedError
+    1:4:void onReceivedSslError(android.webkit.WebView,android.webkit.SslErrorHandler,android.net.http.SslError):42:42 -> onReceivedSslError
+    1:3:boolean shouldOverrideUrlLoading(android.webkit.WebView,android.webkit.WebResourceRequest):34:36 -> shouldOverrideUrlLoading
+app.zipcart.shell.MainActivity$2 -> a.c:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    app.zipcart.shell.MainActivity this$0 -> a
+    1:6:void <init>(app.zipcart.shell.MainActivity):44:44 -> <init>
+    1:3:void onGeolocationPermissionsShowPrompt(java.lang.String,android.webkit.GeolocationPermissions$Callback):62:64 -> onGeolocationPermissionsShowPrompt
+    1:5:void onPermissionRequest(android.webkit.PermissionRequest):51:55 -> onPermissionRequest
+    6:8:void onPermissionRequest(android.webkit.PermissionRequest):57:59 -> onPermissionRequest
+    1:1:void onProgressChanged(android.webkit.WebView,int):45:45 -> onProgressChanged
+    1:12:boolean onShowFileChooser(android.webkit.WebView,android.webkit.ValueCallback,android.webkit.WebChromeClient$FileChooserParams):47:47 -> onShowFileChooser
+    13:26:boolean onShowFileChooser(android.webkit.WebView,android.webkit.ValueCallback,android.webkit.WebChromeClient$FileChooserParams):48:48 -> onShowFileChooser

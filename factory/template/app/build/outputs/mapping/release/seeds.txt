@@ -1,0 +1,2 @@
+app.zipcart.shell.MainActivity
+app.zipcart.shell.MainActivity: MainActivity()

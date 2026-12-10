@@ -1,0 +1,14 @@
+[
+    {
+        "merged": "app.zipcart.shell.app-release-5:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "app.zipcart.shell.app-main-6:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "app.zipcart.shell.app-release-5:/xml_network_security.xml.flat",
+        "source": "app.zipcart.shell.app-main-6:/xml/network_security.xml"
+    },
+    {
+        "merged": "app.zipcart.shell.app-release-5:/drawable_ic_fg.xml.flat",
+        "source": "app.zipcart.shell.app-main-6:/drawable/ic_fg.xml"
+    }
+]

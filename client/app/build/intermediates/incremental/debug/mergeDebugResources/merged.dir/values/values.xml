@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="allow_http">true</bool>
+    <color name="brand">#0b5d3b</color>
+    <string name="app_name" translatable="false">ZipCart অ্যাপ স্টোর</string>
+    <string name="app_ver" translatable="false">1.0.0</string>
+    <string name="loading">অ্যাপের তালিকা আনা হচ্ছে…</string>
+    <string name="store_key_fp" translatable="false"/>
+    <string name="store_url" translatable="false">http://10.0.2.2:8099</string>
+</resources>

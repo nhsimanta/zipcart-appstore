@@ -1,0 +1,4 @@
+#Thu Dec 10 02:17:45 UTC 2026
+base.0=/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/build/intermediates/dex/release/minifyReleaseWithR8/classes.dex
+renamed.0=classes.dex
+path.0=classes.dex

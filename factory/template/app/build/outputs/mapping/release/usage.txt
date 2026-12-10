@@ -1,0 +1,12 @@
+app.zipcart.shell.R$bool:
+    private void <init>()
+app.zipcart.shell.R$color
+app.zipcart.shell.R$drawable
+app.zipcart.shell.R$mipmap
+app.zipcart.shell.R$string:
+    public static int app_name
+    private void <init>()
+app.zipcart.shell.R$xml
+app.zipcart.shell.R
+app.zipcart.shell.R$bool
+app.zipcart.shell.R$string

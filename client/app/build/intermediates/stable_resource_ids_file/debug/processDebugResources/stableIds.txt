@@ -1,0 +1,10 @@
+app.zipcart.store:xml/network_security = 0x7f060000
+app.zipcart.store:string/store_url = 0x7f050004
+app.zipcart.store:bool/allow_http = 0x7f010000
+app.zipcart.store:string/app_name = 0x7f050000
+app.zipcart.store:string/store_key_fp = 0x7f050003
+app.zipcart.store:mipmap/ic_launcher = 0x7f040000
+app.zipcart.store:string/app_ver = 0x7f050001
+app.zipcart.store:drawable/ic_fg = 0x7f030000
+app.zipcart.store:string/loading = 0x7f050002
+app.zipcart.store:color/brand = 0x7f020000

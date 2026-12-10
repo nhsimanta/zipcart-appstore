@@ -1,0 +1,78 @@
+-- Merging decision tree log ---
+uses-permission#android.permission.CAMERA
+INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:5:3-47
+	android:name
+		INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:5:20-45
+uses-permission#android.permission.ACCESS_COARSE_LOCATION
+INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:6:3-47
+	android:name
+		INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:6:20-45
+uses-permission#android.permission.ACCESS_NETWORK_STATE
+INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:7:3-47
+	android:name
+		INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:4:20-74
+manifest
+ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:2:1-15:12
+INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:2:1-15:12
+INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:2:1-15:12
+INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:2:1-15:12
+	package
+		INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml
+	android:versionName
+		INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml
+	android:versionCode
+		INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:2:11-69
+uses-permission#android.permission.INTERNET
+ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:3:3-64
+	android:name
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:3:20-62
+application
+ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:8:3-14:17
+INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:8:3-14:17
+	android:extractNativeLibs
+		INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml
+	android:supportsRtl
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:9:98-124
+	android:label
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:8:16-48
+	android:icon
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:8:49-83
+	android:allowBackup
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:8:84-111
+	android:theme
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:10:7-75
+	android:networkSecurityConfig
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:9:44-97
+	android:usesCleartextTraffic
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:9:7-43
+activity#app.zipcart.shell.MainActivity
+ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:11:5-13:16
+	android:exported
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:11:61-84
+	android:configChanges
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:11:85-146
+	android:name
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:11:15-60
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:12:7-148
+action#android.intent.action.MAIN
+ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:12:22-73
+	android:name
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:12:30-71
+category#android.intent.category.LAUNCHER
+ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:12:73-132
+	android:name
+		ADDED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:12:83-130
+uses-sdk
+INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml
+INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml

@@ -1,0 +1,12 @@
+R_DEF: Internal format may change without notice
+local
+bool allow_camera
+bool allow_location
+bool allow_mic
+color brand
+drawable ic_fg
+mipmap ic_launcher
+string allowed_hosts
+string app_name
+string start_url
+xml network_security

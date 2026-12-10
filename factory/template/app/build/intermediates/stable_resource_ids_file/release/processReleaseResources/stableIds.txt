@@ -1,0 +1,10 @@
+app.zipcart.pashu:xml/network_security = 0x7f060000
+app.zipcart.pashu:string/app_name = 0x7f050001
+app.zipcart.pashu:string/start_url = 0x7f050002
+app.zipcart.pashu:mipmap/ic_launcher = 0x7f040000
+app.zipcart.pashu:drawable/ic_fg = 0x7f030000
+app.zipcart.pashu:bool/allow_mic = 0x7f010002
+app.zipcart.pashu:color/brand = 0x7f020000
+app.zipcart.pashu:bool/allow_location = 0x7f010001
+app.zipcart.pashu:string/allowed_hosts = 0x7f050000
+app.zipcart.pashu:bool/allow_camera = 0x7f010000

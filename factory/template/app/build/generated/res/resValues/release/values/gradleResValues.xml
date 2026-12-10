@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Automatically generated file. DO NOT MODIFY -->
+
+    <!-- Value from default config. -->
+    <bool name="allow_camera">true</bool>
+    <!-- Value from default config. -->
+    <bool name="allow_location">true</bool>
+    <!-- Value from default config. -->
+    <bool name="allow_mic">false</bool>
+    <!-- Value from default config. -->
+    <color name="brand">#8a4b12</color>
+    <!-- Value from default config. -->
+    <string name="allowed_hosts" translatable="false">zipcart.com.bd</string>
+    <!-- Value from default config. -->
+    <string name="app_name" translatable="false">পশু হাট</string>
+    <!-- Value from default config. -->
+    <string name="start_url" translatable="false">https://zipcart.com.bd/pashu</string>
+
+</resources>

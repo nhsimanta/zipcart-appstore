@@ -1,0 +1,26 @@
+{
+    "logs": [
+        {
+            "outputFile": "app.zipcart.shell.app-mergeReleaseResources-2:/values/values.xml",
+            "map": [
+                {
+                    "source": "/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/build/generated/res/resValues/release/values/gradleResValues.xml",
+                    "from": {
+                        "startLines": "6,8,10,12,14,16,18",
+                        "startColumns": "4,4,4,4,4,4,4",
+                        "startOffsets": "154,236,320,400,480,598,704",
+                        "endColumns": "41,43,39,39,77,65,87",
+                        "endOffsets": "191,275,355,435,553,659,787"
+                    },
+                    "to": {
+                        "startLines": "2,3,4,5,6,7,8",
+                        "startColumns": "4,4,4,4,4,4,4",
+                        "startOffsets": "55,97,141,181,221,299,365",
+                        "endColumns": "41,43,39,39,77,65,87",
+                        "endOffsets": "92,136,176,216,294,360,448"
+                    }
+                }
+            ]
+        }
+    ]
+}

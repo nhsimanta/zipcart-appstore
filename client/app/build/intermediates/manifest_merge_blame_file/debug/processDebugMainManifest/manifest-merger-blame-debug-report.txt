@@ -1,0 +1,193 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="app.zipcart.store"
+4    android:versionCode="1"
+5    android:versionName="1.0.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="24"
+9        android:targetSdkVersion="35" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:3:3-64
+11-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:3:20-62
+12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+12-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:4:3-76
+12-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:4:20-74
+13    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+13-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:5:3-80
+13-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:5:20-78
+14
+15    <queries>
+15-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:6:3-47:13
+16        <package android:name="app.mihrab.mosque" />
+16-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:7:5-48
+16-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:7:14-46
+17        <package android:name="app.zipcart.bhumi" />
+17-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:8:5-48
+17-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:8:14-46
+18        <package android:name="app.zipcart.bhumi.agent" />
+18-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:9:5-54
+18-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:9:14-52
+19        <package android:name="app.zipcart.bhumi.seller" />
+19-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:10:5-55
+19-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:10:14-53
+20        <package android:name="app.zipcart.chikitsa" />
+20-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:11:5-51
+20-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:11:14-49
+21        <package android:name="app.zipcart.chikitsa.agent" />
+21-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:12:5-57
+21-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:12:14-55
+22        <package android:name="app.zipcart.chikitsa.hospital" />
+22-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:13:5-60
+22-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:13:14-58
+23        <package android:name="app.zipcart.creator" />
+23-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:14:5-50
+23-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:14:14-48
+24        <package android:name="app.zipcart.jatra" />
+24-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:15:5-48
+24-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:15:14-46
+25        <package android:name="app.zipcart.jatra.driver" />
+25-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:16:5-55
+25-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:16:14-53
+26        <package android:name="app.zipcart.jatra.operator" />
+26-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:17:5-57
+26-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:17:14-55
+27        <package android:name="app.zipcart.jontro" />
+27-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:18:5-49
+27-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:18:14-47
+28        <package android:name="app.zipcart.jontro.agent" />
+28-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:19:5-55
+28-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:19:14-53
+29        <package android:name="app.zipcart.jontro.owner" />
+29-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:20:5-55
+29-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:20:14-53
+30        <package android:name="app.zipcart.kormi" />
+30-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:21:5-48
+30-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:21:14-46
+31        <package android:name="app.zipcart.kormi.agent" />
+31-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:22:5-54
+31-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:22:14-52
+32        <package android:name="app.zipcart.kormi.worker" />
+32-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:23:5-55
+32-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:23:14-53
+33        <package android:name="app.zipcart.krishi" />
+33-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:24:5-49
+33-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:24:14-47
+34        <package android:name="app.zipcart.krishi.agent" />
+34-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:25:5-55
+34-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:25:14-53
+35        <package android:name="app.zipcart.krishi.seller" />
+35-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:26:5-56
+35-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:26:14-54
+36        <package android:name="app.zipcart.lpage" />
+36-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:27:5-48
+36-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:27:14-46
+37        <package android:name="app.zipcart.nirman" />
+37-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:28:5-49
+37-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:28:14-47
+38        <package android:name="app.zipcart.nirman.agent" />
+38-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:29:5-55
+38-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:29:14-53
+39        <package android:name="app.zipcart.nirman.supplier" />
+39-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:30:5-58
+39-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:30:14-56
+40        <package android:name="app.zipcart.pashu" />
+40-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:31:5-48
+40-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:31:14-46
+41        <package android:name="app.zipcart.pashu.agent" />
+41-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:32:5-54
+41-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:32:14-52
+42        <package android:name="app.zipcart.pashu.seller" />
+42-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:33:5-55
+42-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:33:14-53
+43        <package android:name="app.zipcart.poramorsho" />
+43-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:34:5-53
+43-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:34:14-51
+44        <package android:name="app.zipcart.poramorsho.agent" />
+44-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:35:5-59
+44-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:35:14-57
+45        <package android:name="app.zipcart.poramorsho.consultant" />
+45-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:36:5-64
+45-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:36:14-62
+46        <package android:name="app.zipcart.poshak" />
+46-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:37:5-49
+46-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:37:14-47
+47        <package android:name="app.zipcart.poshak.agent" />
+47-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:38:5-55
+47-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:38:14-53
+48        <package android:name="app.zipcart.poshak.seller" />
+48-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:39:5-56
+48-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:39:14-54
+49        <package android:name="app.zipcart.prochar" />
+49-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:40:5-50
+49-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:40:14-48
+50        <package android:name="app.zipcart.prochar.agent" />
+50-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:41:5-56
+50-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:41:14-54
+51        <package android:name="app.zipcart.rentals" />
+51-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:42:5-50
+51-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:42:14-48
+52        <package android:name="app.zipcart.shop" />
+52-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:43:5-47
+52-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:43:14-45
+53        <package android:name="app.zipcart.shop.agent" />
+53-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:44:5-53
+53-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:44:14-51
+54        <package android:name="app.zipcart.store" />
+54-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:45:5-48
+54-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:45:14-46
+55        <package android:name="org.tajweedsathi.tajweed_sathi" />
+55-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:46:5-61
+55-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:46:14-59
+56    </queries>
+57
+58    <application
+58-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:48:3-55:17
+59        android:allowBackup="false"
+59-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:48:84-111
+60        android:debuggable="true"
+61        android:extractNativeLibs="false"
+62        android:icon="@mipmap/ic_launcher"
+62-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:48:49-83
+63        android:label="@string/app_name"
+63-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:48:16-48
+64        android:networkSecurityConfig="@xml/network_security"
+64-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:49:44-97
+65        android:supportsRtl="true"
+65-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:49:98-124
+66        android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar"
+66-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:50:7-75
+67        android:usesCleartextTraffic="false" >
+67-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:49:7-43
+68        <activity
+68-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:51:5-53:16
+69            android:name="app.zipcart.store.MainActivity"
+69-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:51:15-60
+70            android:configChanges="orientation|screenSize|keyboardHidden"
+70-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:51:128-189
+71            android:exported="true"
+71-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:51:61-84
+72            android:windowSoftInputMode="adjustResize" >
+72-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:51:85-127
+73            <intent-filter>
+73-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:52:7-148
+74                <action android:name="android.intent.action.MAIN" />
+74-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:52:22-73
+74-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:52:30-71
+75
+76                <category android:name="android.intent.category.LAUNCHER" />
+76-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:52:73-132
+76-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:52:83-130
+77            </intent-filter>
+78        </activity>
+79
+80        <receiver
+80-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:54:5-84
+81            android:name="app.zipcart.store.Installer"
+81-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:54:15-57
+82            android:exported="false" />
+82-->/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/AndroidManifest.xml:54:58-82
+83    </application>
+84
+85</manifest>

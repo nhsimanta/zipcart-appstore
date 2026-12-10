@@ -1,0 +1,7 @@
+#Thu Dec 10 02:17:50 UTC 2026
+base.1=/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/build/intermediates/dex/debug/mergeProjectDexDebug/12/classes.dex
+path.1=12/classes.dex
+base.0=/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/build/intermediates/dex/debug/mergeProjectDexDebug/0/classes.dex
+renamed.1=classes2.dex
+renamed.0=classes.dex
+path.0=0/classes.dex

@@ -1,0 +1,12 @@
+R_DEF: Internal format may change without notice
+local
+bool allow_http
+color brand
+drawable ic_fg
+mipmap ic_launcher
+string app_name
+string app_ver
+string loading
+string store_key_fp
+string store_url
+xml network_security

@@ -1,0 +1,61 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="app.zipcart.pashu"
+4    android:versionCode="1"
+5    android:versionName="1.0.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="24"
+9        android:targetSdkVersion="35" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:3:3-64
+11-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:3:20-62
+12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+12-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:4:20-74
+13    <uses-permission android:name="android.permission.CAMERA" />
+13-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:5:20-45
+14    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+14-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:6:20-45
+15    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+15-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:4:20-74
+16
+17    <application
+17-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:8:3-14:17
+18        android:allowBackup="false"
+18-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:8:84-111
+19        android:extractNativeLibs="false"
+20        android:icon="@mipmap/ic_launcher"
+20-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:8:49-83
+21        android:label="@string/app_name"
+21-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:8:16-48
+22        android:networkSecurityConfig="@xml/network_security"
+22-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:9:44-97
+23        android:supportsRtl="true"
+23-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:9:98-124
+24        android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar"
+24-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:10:7-75
+25        android:usesCleartextTraffic="false" >
+25-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:9:7-43
+26        <activity
+26-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:11:5-13:16
+27            android:name="app.zipcart.shell.MainActivity"
+27-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:11:15-60
+28            android:configChanges="orientation|screenSize|keyboardHidden"
+28-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:11:85-146
+29            android:exported="true" >
+29-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:11:61-84
+30            <intent-filter>
+30-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:12:7-148
+31                <action android:name="android.intent.action.MAIN" />
+31-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:12:22-73
+31-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:12:30-71
+32
+33                <category android:name="android.intent.category.LAUNCHER" />
+33-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:12:73-132
+33-->/home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/src/main/AndroidManifest.xml:12:83-130
+34            </intent-filter>
+35        </activity>
+36    </application>
+37
+38</manifest>

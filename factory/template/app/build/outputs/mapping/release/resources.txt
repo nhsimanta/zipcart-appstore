@@ -1,0 +1,42 @@
+Marking bool:allow_location:2130771969 reachable: referenced from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/build/intermediates/dex/release/minifyReleaseWithR8/classes.dex
+Marking bool:allow_camera:2130771968 reachable: referenced from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/build/intermediates/dex/release/minifyReleaseWithR8/classes.dex
+Marking bool:allow_mic:2130771970 reachable: referenced from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/build/intermediates/dex/release/minifyReleaseWithR8/classes.dex
+Marking string:allowed_hosts:2131034112 reachable: referenced from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/build/intermediates/dex/release/minifyReleaseWithR8/classes.dex
+Marking string:start_url:2131034114 reachable: referenced from /home/runner/work/zipcart-appstore/zipcart-appstore/factory/template/app/build/intermediates/dex/release/minifyReleaseWithR8/classes.dex
+android.content.res.Resources#getIdentifier present: false
+Web content present: true
+Referenced Strings:
+tel
+android.permission.RECORD_AUDIO
+android.intent.action.VIEW
+https
+android.webkit.resource.AUDIO_CAPTURE
+android.webkit.resource.VIDEO_CAPTURE
+android.permission.ACCESS_COARSE_LOCA...
+mailto
+android.permission.CAMERA
+@bool/allow_camera : reachable=true
+@bool/allow_location : reachable=true
+@bool/allow_mic : reachable=true
+@color/brand : reachable=false
+@drawable/ic_fg : reachable=false
+@mipmap/ic_launcher : reachable=true
+    @color/brand
+    @drawable/ic_fg
+@string/allowed_hosts : reachable=true
+@string/app_name : reachable=true
+@string/start_url : reachable=true
+@xml/network_security : reachable=true
+
+The root reachable resources are:
+ bool:allow_camera:2130771968
+ bool:allow_location:2130771969
+ bool:allow_mic:2130771970
+ mipmap:ic_launcher:2130968576
+ string:allowed_hosts:2131034112
+ string:app_name:2131034113
+ string:start_url:2131034114
+ xml:network_security:2131099648
+Unused resources are: 
+
+Resource shrinking did not work (grew from 2783 to 2871); using original instead

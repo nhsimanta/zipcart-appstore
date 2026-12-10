@@ -1,0 +1,60 @@
+{
+    "logs": [
+        {
+            "outputFile": "app.zipcart.store.app-debug-4:/values_values.arsc.flat",
+            "map": [
+                {
+                    "source": "/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/debug/res/values/bools.xml",
+                    "from": {
+                        "startLines": "1",
+                        "startColumns": "11",
+                        "startOffsets": "50",
+                        "endColumns": "46",
+                        "endOffsets": "85"
+                    },
+                    "to": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "39",
+                        "endOffsets": "90"
+                    }
+                },
+                {
+                    "source": "/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/src/main/res/values/strings.xml",
+                    "from": {
+                        "startLines": "3",
+                        "startColumns": "2",
+                        "startOffsets": "92",
+                        "endColumns": "59",
+                        "endOffsets": "149"
+                    },
+                    "to": {
+                        "startLines": "6",
+                        "startColumns": "4",
+                        "startOffsets": "276",
+                        "endColumns": "61",
+                        "endOffsets": "333"
+                    }
+                },
+                {
+                    "source": "/home/runner/work/zipcart-appstore/zipcart-appstore/client/app/build/generated/res/resValues/debug/values/gradleResValues.xml",
+                    "from": {
+                        "startLines": "6,8,10,12,14",
+                        "startColumns": "4,4,4,4,4",
+                        "startOffsets": "154,234,352,455,558",
+                        "endColumns": "39,77,62,62,79",
+                        "endOffsets": "189,307,410,513,633"
+                    },
+                    "to": {
+                        "startLines": "3,4,5,7,8",
+                        "startColumns": "4,4,4,4,4",
+                        "startOffsets": "95,135,213,338,393",
+                        "endColumns": "39,77,62,54,79",
+                        "endOffsets": "130,208,271,388,468"
+                    }
+                }
+            ]
+        }
+    ]
+}
