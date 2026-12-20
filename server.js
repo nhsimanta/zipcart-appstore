@@ -267,7 +267,7 @@ async function handle(req, res) {
   if (/\.(png|webp|svg)$/.test(ext) && p.startsWith('/icons/')) h['cache-control'] = 'public, max-age=86400';
   res.writeHead(200, h); if (M === 'HEAD') return res.end(); fs.createReadStream(f).pipe(res);
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] === fileURLToPath(import.meta.url) || process.env.STORE_AUTOSTART === '1') { // pm2 argv[1] is its own wrapper, so the ecosystem file sets STORE_AUTOSTART
   if (!env('ADMIN_KEY')) console.log('সতর্কতা: ADMIN_KEY (৮+ অক্ষর) সেট নেই — অ্যাডমিন প্যানেল বন্ধ।');
   server.listen(env('PORT') || 4100, () => { console.log('অ্যাপ স্টোর চালু: http://localhost:' + (env('PORT') || 4100)); scanPending(); });
 }

@@ -10,6 +10,6 @@ try {
 module.exports = { apps: [{
   name: "zipcart-store", script: "server.js", cwd: __dirname + "/..",
   node_args: "--max-old-space-size=512", max_memory_restart: "700M",
-  env: { NODE_ENV: "production", PORT: "4100", TRUST_PROXY: "1", ...env },
+  env: { NODE_ENV: "production", STORE_AUTOSTART: "1", PORT: "4100", TRUST_PROXY: "1", ...env },
   autorestart: true, time: true,
 }] };
