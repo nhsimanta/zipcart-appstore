@@ -3,7 +3,7 @@ process.env.STORE_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'store-')); proce
 const { server, scanPending } = await import('./server.js');
 await new Promise(r => server.listen(0, r)); const b = 'http://localhost:' + server.address().port;
 const J = (p, o = {}, t) => fetch(b + p, { ...o, headers: { ...(o.headers || {}), ...(t ? { authorization: 'Bearer ' + t } : {}) } });
-const REAL = fs.readFileSync('public/apk/tajweed-sathi-0.1.0.apk');
+const REAL = fs.readFileSync('public/apk/tajweed-sathi-0.2.0.apk');
 // পাবলিক
 const c = await (await J('/api/apps')).json(); assert.equal(c.apps[0].id, 'mihrab');
 assert.equal((await J('/api/apps/mihrab/get?k=web', { method: 'POST' })).status, 200);
@@ -17,14 +17,14 @@ const t = (await (await J('/api/admin/login', { method: 'POST', body: '{"key":"c
 const post = (p, o) => J('/api/admin/' + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }, t);
 
 // ---- বীজ APK (তাজবিদ): স্ক্যানের আগে ও পরে গেট ----
-assert.equal((await J('/apk/tajweed-sathi-0.1.0.apk')).status, 403, 'রিপোর্ট ছাড়া ডাউনলোড নয়');
+assert.equal((await J('/apk/tajweed-sathi-0.2.0.apk')).status, 403, 'রিপোর্ট ছাড়া ডাউনলোড নয়');
 await scanPending();
 const sec = await (await J('/api/apps/tajweed-sathi/security')).json();
 assert.equal(sec.state, 'review'); assert.equal(sec.downloadable, false); assert.equal(sec.label.signature.verified, true); assert.equal(sec.label.signature.debug, true);
-assert.equal((await J('/apk/tajweed-sathi-0.1.0.apk')).status, 403, 'ডিবাগ-সাইন করা: অনুমোদন ছাড়া নয়');
+assert.equal((await J('/apk/tajweed-sathi-0.2.0.apk')).status, 403, 'ডিবাগ-সাইন করা: অনুমোদন ছাড়া নয়');
 assert.equal((await post('apps/tajweed-sathi/approve', { note: 'ছোট' })).status, 400);
 assert.equal((await post('apps/tajweed-sathi/approve', { note: 'পরীক্ষামূলক সংস্করণ, ডিবাগ কী জানা আছে; রিলিজ কী আসার আগ পর্যন্ত' })).status, 200);
-const dl = await J('/apk/tajweed-sathi-0.1.0.apk'); assert.equal(dl.status, 200); assert.equal(dl.headers.get('x-apk-sha256'), c.apps[1].platforms.android.sha256);
+const dl = await J('/apk/tajweed-sathi-0.2.0.apk'); assert.equal(dl.status, 200); assert.equal(dl.headers.get('x-apk-sha256'), c.apps[1].platforms.android.sha256);
 assert.equal((await dl.arrayBuffer()).byteLength, REAL.length);
 
 // ---- নতুন অ্যাপ, যাচাই ----
@@ -70,7 +70,7 @@ assert.equal(keyFingerprint, key.fingerprint); assert.equal(rel.sha256.length, 6
 rest.sha256 = 'f'.repeat(64); assert.ok(!crypto.verify(null, Buffer.from(canon(rest)), pub, Buffer.from(signature, 'base64')), 'বদলালে স্বাক্ষর ভাঙে');
 // ---- ইনস্টল-করা অ্যাপ যাচাই ----
 const sg = (await (await J('/api/apps/demo/security')).json()).label.signature.signer;
-const ck = await (await J('/api/check', { method: 'POST', body: JSON.stringify({ apps: [{ package: 'org.tajweedsathi.tajweed_sathi', versionCode: 1, signer: sg }, { package: 'org.tajweedsathi.tajweed_sathi', versionCode: 1, signer: 'a'.repeat(64) }, { package: 'com.random.app', versionCode: 1 }] }) })).json();
+const ck = await (await J('/api/check', { method: 'POST', body: JSON.stringify({ apps: [{ package: 'org.tajweedsathi.tajweed_sathi', versionCode: 2, signer: sg }, { package: 'org.tajweedsathi.tajweed_sathi', versionCode: 2, signer: 'a'.repeat(64) }, { package: 'com.random.app', versionCode: 1 }] }) })).json();
 assert.deepEqual(ck.results.map(x => x.status), ['ok', 'signer-mismatch', 'unknown']);
 // ---- SSR পেইজ, OG, JSON-LD, sitemap ----
 const pg = await J('/a/tajweed-sathi'); assert.equal(pg.status, 200); const h = await pg.text();
