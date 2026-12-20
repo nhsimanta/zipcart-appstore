@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+def p = { k, d -> project.hasProperty(k) ? project.property(k) : d }
+android {
+  namespace 'app.zipcart.shell'
+  compileSdk 35
+  defaultConfig {
+    applicationId p('appId', 'app.zipcart.sample')
+    minSdk 24
+    targetSdk 35
+    versionCode Integer.parseInt(p('versionCode', '1'))
+    versionName p('versionName', '1.0.0')
+    resValue 'string', 'app_name', p('appName', 'ZipCart')
+    resValue 'string', 'start_url', p('startUrl', 'https://example.com/')
+    resValue 'string', 'allowed_hosts', p('hosts', 'example.com')
+    resValue 'color', 'brand', p('color', '#0b5d3b')
+    resValue 'bool', 'allow_camera', p('camera', 'false')
+    resValue 'bool', 'allow_location', p('location', 'false')
+    resValue 'bool', 'allow_mic', p('mic', 'false')
+    manifestPlaceholders = [camPerm: p('camera', 'false') == 'true' ? 'android.permission.CAMERA' : 'android.permission.ACCESS_NETWORK_STATE',
+      locPerm: p('location', 'false') == 'true' ? 'android.permission.ACCESS_COARSE_LOCATION' : 'android.permission.ACCESS_NETWORK_STATE',
+      micPerm: p('mic', 'false') == 'true' ? 'android.permission.RECORD_AUDIO' : 'android.permission.ACCESS_NETWORK_STATE']
+  }
+  signingConfigs { release {
+    if (System.getenv('ZIP_KEYSTORE')) { storeFile file(System.getenv('ZIP_KEYSTORE')); storePassword System.getenv('ZIP_KEYSTORE_PASSWORD'); keyAlias System.getenv('ZIP_KEY_ALIAS'); keyPassword System.getenv('ZIP_KEY_PASSWORD') }
+  } }
+  buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'; signingConfig signingConfigs.release; debuggable false } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  lint { abortOnError false; checkReleaseBuilds false }
+}
