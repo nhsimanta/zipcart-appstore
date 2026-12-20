@@ -1,0 +1,45 @@
+# একটি তৈরি APK (যেমন ডিবাগ কী-তে সাইন-করা তাজবীদ সাথী) ZipCart-এর রিলিজ কী-তে নতুন করে সাইন করে স্টোরে আপলোড করে।
+# কোড বদলায় না — শুধু পুরনো স্বাক্ষর সরিয়ে রিলিজ কী-র v2/v3 স্বাক্ষর বসে। শর্ত: অ্যাপটি আপনাদেরই (নিজস্ব প্রজেক্ট)।
+# ⚠ ফোনে আগে ডিবাগ-সাইন করা সংস্করণ বসানো থাকলে সেটি মুছে নতুনটি ইনস্টল করতে হবে (Android অন্য সাইনারের আপডেট নেয় না)।
+# Secrets: ZIP_KEYSTORE_B64, ZIP_KEYSTORE_PASSWORD, ZIP_KEY_ALIAS, ZIP_KEY_PASSWORD, STORE_URL, ADMIN_KEY
+name: resign-apk
+on:
+  workflow_dispatch:
+    inputs:
+      app_id: { description: 'স্টোরের অ্যাপ-আইডি', required: true, default: 'tajweed-sathi' }
+      apk_path: { description: 'রিপোতে APK-র পথ', required: true, default: 'public/apk/tajweed-sathi-0.2.0.apk' }
+      version: { description: 'সংস্করণ (APK-র সঙ্গে মিলবে)', required: true, default: '0.2.0' }
+jobs:
+  resign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: রিলিজ কী বসানো
+        run: echo "${{ secrets.ZIP_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+      - name: পুরনো স্বাক্ষর সরিয়ে নতুন করে সাইন
+        env:
+          ZIP_KEYSTORE_PASSWORD: ${{ secrets.ZIP_KEYSTORE_PASSWORD }}
+          ZIP_KEY_ALIAS: ${{ secrets.ZIP_KEY_ALIAS }}
+          ZIP_KEY_PASSWORD: ${{ secrets.ZIP_KEY_PASSWORD }}
+          IN: ${{ inputs.apk_path }}
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          mkdir -p out && cp "$IN" out/in.apk && cp out/in.apk out/strip.apk
+          zip -q -d out/strip.apk 'META-INF/*.RSA' 'META-INF/*.SF' 'META-INF/*.MF' 'META-INF/*.DSA' 'META-INF/*.EC' || true
+          "$BT/zipalign" -p -f 4 out/strip.apk out/aligned.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-pass env:ZIP_KEYSTORE_PASSWORD \
+            --ks-key-alias "$ZIP_KEY_ALIAS" --key-pass env:ZIP_KEY_PASSWORD \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out out/signed.apk out/aligned.apk
+          "$BT/apksigner" verify -v --print-certs out/signed.apk | grep -E "Verifies|v2 scheme|v3 scheme|certificate DN|SHA-256 digest" | head -6
+      - name: স্টোরে আপলোড (স্ক্যান-গেটসহ)
+        env: { STORE_URL: '${{ secrets.STORE_URL }}', ADMIN_KEY: '${{ secrets.ADMIN_KEY }}', APP_ID: '${{ inputs.app_id }}', VERSION: '${{ inputs.version }}' }
+        run: |
+          node -e '
+          const fs=require("fs");(async()=>{const b=process.env.STORE_URL.replace(/\/$/,"");
+          const t=(await (await fetch(b+"/api/admin/login",{method:"POST",body:JSON.stringify({key:process.env.ADMIN_KEY})})).json()).token; if(!t){console.error("অ্যাডমিন লগইন ব্যর্থ");process.exit(1)}
+          const r=await fetch(`${b}/api/admin/apps/${process.env.APP_ID}/apk?version=${process.env.VERSION}`,{method:"POST",headers:{authorization:"Bearer "+t},body:fs.readFileSync("out/signed.apk")});
+          const j=await r.json(); if(!r.ok){console.error("✗",j.error);process.exit(1)} console.log("আপলোড →",j.trust&&j.trust.state)})()'
+      - uses: actions/upload-artifact@v4
+        with: { name: signed-apk, path: out/signed.apk }
