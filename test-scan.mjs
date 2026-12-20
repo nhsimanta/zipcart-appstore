@@ -4,7 +4,7 @@ import { analyzeApk } from './lib/analyze.js';
 import { assess } from './lib/risk.js';
 import { scanApk } from './lib/scan.js';
 
-const REAL = 'public/apk/tajweed-sathi-0.1.0.apk';
+const REAL = 'public/apk/tajweed-sathi-0.2.0.apk';
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'scan-'));
 const ids = r => r.findings.map(f => f.id);
 
