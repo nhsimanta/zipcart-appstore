@@ -37,7 +37,11 @@ sudo nginx -t && sudo systemctl reload nginx
 echo "==> অ্যাপ চালু (pm2)"
 cd "$APP"; pm2 describe zipcart-store >/dev/null 2>&1 && pm2 reload deploy/ecosystem.config.cjs --update-env || pm2 start deploy/ecosystem.config.cjs
 pm2 save >/dev/null
-sleep 2; curl -fsS http://127.0.0.1:4100/api/store-key >/dev/null && echo "  ✓ অ্যাপ সাড়া দিচ্ছে" || { echo "✗ অ্যাপ সাড়া দিচ্ছে না: pm2 logs zipcart-store"; exit 1; }
+ok=0; for i in $(seq 1 15); do curl -fsS http://127.0.0.1:4100/api/store-key >/dev/null 2>&1 && { ok=1; break; }; sleep 2; done
+if [ $ok = 1 ]; then echo "  ✓ অ্যাপ সাড়া দিচ্ছে"; else
+  echo "✗ ৩০ সেকেন্ডেও অ্যাপ সাড়া দিল না। pm2 লগ:"; pm2 logs zipcart-store --lines 40 --nostream 2>&1 | tail -60
+  echo "  (Node: $(node -v)) — ঠিক করে আবার চালান; স্ক্রিপ্ট নিরাপদে পুনরায় চালানো যায়"; exit 1
+fi
 
 echo "==> HTTPS (Let's Encrypt)"
 command -v certbot >/dev/null || sudo apt-get install -y certbot python3-certbot-nginx
