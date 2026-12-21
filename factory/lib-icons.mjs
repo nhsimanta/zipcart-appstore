@@ -133,12 +133,13 @@ export const GLYPHS = {
   // স্টোর: শপিং-ব্যাগ ও নামানোর তীর
   bag: [
     ['w', P([24, 38], [76, 38], [81, 82], [19, 82])], ['w', 'M35 42V30A15 15 0 0 1 65 30V42H59V30A9 9 0 0 0 41 30V42Z'],
-    ['k', R(47, 50, 6, 14)], ['k', P([37, 62], [63, 62], [50, 75])],
+    // ঢাল + টিক: যাচাই-করা অ্যাপের দোকান
+    ['k', 'M50 46L63 51V62Q63 72 50 78Q37 72 37 62V51Z'], ['w', P([43, 61.5], [46.2, 58.3], [49.2, 61.3], [55.6, 54.6], [58.8, 57.8], [49.2, 67.6])],
   ],
 };
 
 // অ্যাপ-স্টোরের নিজের (কারখানার বাইরের) আইকন: id, আইকন, রং
-export const SEED_ICONS = [['mihrab', 'mosque', '#0b5d3b'], ['tajweed-sathi', 'quran', '#14532d'], ['zip-store', 'bag', '#0b5d3b']];
+export const SEED_ICONS = [['mihrab', 'mosque', '#0b5d3b'], ['tajweed-sathi', 'tajweed', '#14532d'], ['zip-store', 'bag', '#0b5d3b']];
 
 // ---------- ভূমিকার ব্যাজ (বিক্রেতা / এজেন্ট) ----------
 const BADGES = {
@@ -264,3 +265,9 @@ export function png(glyph, color, W = 512, H = 512, { rounded = true, fit = null
   const ih = Buffer.alloc(13); ih.writeUInt32BE(W, 0); ih.writeUInt32BE(H, 4); ih[8] = 8; ih[9] = 6;
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ih), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
+
+// তাজবীদ সাথী: রেহালে খোলা কুরআনের ওপর সাউন্ড-ওয়েভ (শোনে ও মিলিয়ে দেখে) — কুরআন-গ্লিফ থেকে চাঁদ-তারা বাদ দিয়ে ছোট করে নামানো
+GLYPHS.tajweed = [
+  ...GLYPHS.quran.slice(0, -2).map(([f, d]) => [f, xform(d, 0.74, 13, 24)]),
+  ...[[26, 8], [34, 16], [42, 26], [50, 36], [58, 26], [66, 16], [74, 8]].map(([cx, h]) => ['w', RR(cx - 2.5, 30 - h / 2, 5, h, 2.5)]),
+];
