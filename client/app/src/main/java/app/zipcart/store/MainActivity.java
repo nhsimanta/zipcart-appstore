@@ -31,6 +31,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import org.json.JSONObject;
 import java.io.File;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -48,6 +49,7 @@ public class MainActivity extends Activity {
     private FrameLayout stage; private View detail; private Store.Item current;
     private TextView dStatus; private ProgressBar dBar; private Button dMain, dSecond;
     private volatile boolean busy; private long lastCheck;
+    private final ArrayDeque<Store.Item> queue = new ArrayDeque<>(); private int queueTotal, queueDone;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -61,7 +63,7 @@ public class MainActivity extends Activity {
         head.addView(text("প্রতিটি অ্যাপ প্রকাশের আগে ও ইনস্টলের সময় যাচাই হয়", 12, Color.parseColor("#cfe8dc"), false));
         root.addView(head);
 
-        banner = text("", 13, Color.parseColor("#7a1f12"), true); banner.setBackgroundColor(Color.parseColor("#fdebe7")); banner.setPadding(dp(16), dp(10), dp(16), dp(10)); banner.setVisibility(View.GONE);
+        banner = text("", 13, Color.parseColor("#7a1f12"), true); banner.setBackgroundColor(Color.parseColor("#fdebe7")); banner.setPadding(dp(16), dp(10), dp(16), dp(10)); banner.setOnClickListener(v -> updateAll()); banner.setVisibility(View.GONE);
         root.addView(banner);
 
         search = new EditText(this); search.setHint("অ্যাপ খুঁজুন"); search.setSingleLine(true); search.setTextSize(15);
@@ -86,7 +88,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        Installer.listener = (ok, pkg, msg) -> ui.post(() -> { busy = false; if (current != null) { say(msg, ok); renderDetail(); } refresh(false); });
+        Installer.listener = (ok, pkg, msg) -> ui.post(() -> { busy = false; if (current != null) { say(msg, ok); renderDetail(); } refresh(false); if (!queue.isEmpty()) { queueDone++; nextInQueue(); } else if (queueTotal > 0) { queueTotal = 0; queueDone = 0; } });
         if (!all.isEmpty()) bg.execute(() -> { store.inspectInstalled(all); ui.post(this::redraw); });
     }
     @Override protected void onPause() { super.onPause(); Installer.listener = null; }
@@ -121,7 +123,7 @@ public class MainActivity extends Activity {
         int bad = 0, upd = 0;
         for (Store.Item it : all) { if (it.checkStatus.equals("revoked") || it.checkStatus.equals("signer-mismatch")) bad++; else if (it.checkStatus.equals("update") || it.checkStatus.equals("update-required")) upd++; }
         if (bad > 0) banner("⚠ আপনার ফোনের " + bn(bad) + "টি অ্যাপে নিরাপত্তা-সমস্যা ধরা পড়েছে — অ্যাপে ঢুকে দেখুন", true);
-        else if (upd > 0) banner(bn(upd) + "টি অ্যাপের নতুন সংস্করণ আছে", false);
+        else if (upd > 0) banner(queueTotal > 0 ? bn(queueTotal) + "টি অ্যাপ হালনাগাদ হচ্ছে…" : bn(upd) + "টি অ্যাপের নতুন সংস্করণ আছে — সব হালনাগাদ করতে এখানে চাপুন", false);
         else banner(null, false);
     }
     private void banner(String t, boolean bad) {
@@ -219,20 +221,38 @@ public class MainActivity extends Activity {
             say("প্রথমে \"এই উৎস থেকে অ্যাপ ইনস্টল\" অনুমতি দিন, তারপর ফিরে এসে আবার চাপুন।", false);
             startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); return;
         }
-        if (busy) return; busy = true; dMain.setEnabled(false); dBar.setVisibility(View.VISIBLE); dBar.setProgress(0);
+        fetchAndInstall(it);
+    }
+    /** যাচাই → ডাউনলোড → SHA-256/সাইনার মিলিয়ে ইনস্টল। বিবরণ-পাতা না খোলা থাকলেও (সব-হালনাগাদে) চলে। */
+    private void fetchAndInstall(Store.Item it) {
+        if (busy) return; busy = true; if (dMain != null) dMain.setEnabled(false); if (dBar != null) { dBar.setVisibility(View.VISIBLE); dBar.setProgress(0); }
         bg.execute(() -> {
             try {
-                ui.post(() -> say("যাচাই-তথ্য আনা হচ্ছে…", true));
+                ui.post(() -> say(prefix() + "যাচাই-তথ্য আনা হচ্ছে…", true));
                 JSONObject rel = store.release(it.id);
                 if (!rel.optString("package").equals(it.pkg)) throw new SecurityException("প্যাকেজ-নাম মেলেনি — বন্ধ");
-                ui.post(() -> say("✓ স্টোরের স্বাক্ষর মিলেছে। নামছে…", true));
-                File f = store.download(rel, (got, total) -> ui.post(() -> { dBar.setProgress((int) (got * 100 / Math.max(1, total))); say(String.format(Locale.ROOT, "নামছে… %.1f / %.1f MB", got / 1048576.0, total / 1048576.0), true); }));
-                ui.post(() -> { dBar.setProgress(100); say("✓ SHA-256 মিলেছে। ইনস্টল শুরু হচ্ছে — ফোনের নিশ্চিতকরণ দেখলে \"ইনস্টল\" চাপুন।", true); });
+                ui.post(() -> say(prefix() + "✓ স্টোরের স্বাক্ষর মিলেছে। নামছে…", true));
+                File f = store.download(rel, (got, total) -> ui.post(() -> { if (dBar != null) dBar.setProgress((int) (got * 100 / Math.max(1, total))); say(prefix() + String.format(Locale.ROOT, "নামছে… %.1f / %.1f MB", got / 1048576.0, total / 1048576.0), true); }));
+                ui.post(() -> { if (dBar != null) dBar.setProgress(100); say(prefix() + "✓ SHA-256 মিলেছে। ইনস্টল হচ্ছে — ফোন চাইলে \"ইনস্টল\" চাপুন।", true); });
                 Installer.install(this, f, it.pkg);
             } catch (Exception e) {
-                ui.post(() -> { busy = false; say(e.getMessage() == null ? "ব্যর্থ হয়েছে" : e.getMessage(), false); dBar.setVisibility(View.GONE); if (dMain != null) dMain.setEnabled(true); });
+                ui.post(() -> { busy = false; say(e.getMessage() == null ? "ব্যর্থ হয়েছে" : e.getMessage(), false); if (dBar != null) dBar.setVisibility(View.GONE); if (dMain != null) dMain.setEnabled(true); if (!queue.isEmpty()) { queueDone++; nextInQueue(); } else { queueTotal = 0; queueDone = 0; } });
             }
         });
+    }
+    private String prefix() { return queueTotal > 1 ? "(" + bn(Math.min(queueDone + 1, queueTotal)) + "/" + bn(queueTotal) + ") " : ""; }
+    private void nextInQueue() { Store.Item n = queue.poll(); if (n == null) { queueTotal = 0; queueDone = 0; return; } fetchAndInstall(n); }
+    /** ব্যানারে চাপ: যত অ্যাপের হালনাগাদ আছে সবগুলো একটার পর একটা। */
+    private void updateAll() {
+        if (busy || !queue.isEmpty()) return;
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); return;
+        }
+        for (Store.Item it : all) if (it.installed() && it.live() && it.checkStatus.startsWith("update")) queue.add(it);
+        queueTotal = queue.size(); queueDone = 0;
+        if (queueTotal == 0) return;
+        banner(bn(queueTotal) + "টি অ্যাপ হালনাগাদ হচ্ছে…", false);
+        nextInQueue();
     }
     private void say(String t, boolean ok) { if (dStatus != null) { dStatus.setText(t); dStatus.setTextColor(Color.parseColor(ok ? "#0b4d31" : "#7a1f12")); } }
 
