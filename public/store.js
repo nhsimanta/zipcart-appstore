@@ -11,7 +11,7 @@ function home() {
   const list = C.apps.filter(a => (!cat || a.category === cat) && (!t || [a.name, a.tagline, a.category, ...(a.keywords || [])].join(' ').toLowerCase().includes(t)));
   root.innerHTML = `<div class="chips">${['', ...C.categories].map(c => `<button class="${c === cat ? 'on' : ''}" data-c="${esc(c)}">${c || 'সব'}</button>`).join('')}</div>
   <div class="grid">${list.map(card).join('') || '<p class="m">কিছু পাওয়া যায়নি।</p>'}</div>
-  <p class="m trust">ℹ️ প্রতিটি অ্যাপ সরাসরি ইনস্টল করা যায় — Zip Store ঐচ্ছিক।<br>🔒 এই স্টোরের প্রতিটি APK প্রকাশের আগে স্বয়ংক্রিয়ভাবে যাচাই হয় — <a href="/safety.html">কীভাবে?</a></p>`;
+  <p class="m trust">ℹ️ অ্যাপ পাওয়ার দুটি পথ: ১) যেকোনো অ্যাপ খুলে সরাসরি "নিরাপদে ইনস্টল"; ২) <a href="/a/zip-store">Zip Store</a> দিয়ে এক জায়গা থেকে (ঐচ্ছিক)।<br>🔒 এই স্টোরের প্রতিটি APK প্রকাশের আগে স্বয়ংক্রিয়ভাবে যাচাই হয় — <a href="/safety.html">কীভাবে?</a></p>`;
   root.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; home(); });
 }
 // পুরনো লিংক (#/app/<id>) → নতুন পেইজ; #/?c=ক্যাটাগরি
