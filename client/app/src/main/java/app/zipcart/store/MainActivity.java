@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private Store store;
     private final List<Store.Item> all = new ArrayList<>(), shown = new ArrayList<>();
+    private volatile boolean cancel, loadFailed; private android.net.ConnectivityManager.NetworkCallback netCb;
     private ListView list; private TextView banner; private EditText search; private BaseAdapter adapter;
     private FrameLayout stage; private View detail; private Store.Item current;
     private TextView dStatus; private ProgressBar dBar; private Button dMain, dSecond;
@@ -62,9 +63,15 @@ public class MainActivity extends Activity {
         LinearLayout head = new LinearLayout(this); head.setOrientation(LinearLayout.VERTICAL); head.setBackgroundColor(BRAND); head.setPadding(dp(16), dp(14), dp(16), dp(12));
         head.addView(text("ZipCart অ্যাপ স্টোর", 20, Color.WHITE, true));
         head.addView(text("প্রতিটি অ্যাপ প্রকাশের আগে ও ইনস্টলের সময় যাচাই হয়", 12, Color.parseColor("#cfe8dc"), false));
+        LinearLayout ctl = new LinearLayout(this); ctl.setOrientation(LinearLayout.HORIZONTAL); ctl.setPadding(0, dp(8), 0, 0);
+        Button bRe = button("↻ আবার লোড", false); bRe.setTextSize(13); bRe.setOnClickListener(v -> { loadFailed = false; refresh(true); });
+        Button bCt = button("⚙ স্টোর নিয়ন্ত্রণ", false); bCt.setTextSize(13); bCt.setOnClickListener(v -> controlMenu());
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -2, 1f); cl.setMargins(0, 0, dp(6), 0);
+        ctl.addView(bRe, cl); ctl.addView(bCt, new LinearLayout.LayoutParams(0, -2, 1f));
+        head.addView(ctl);
         root.addView(head);
 
-        banner = text("", 13, Color.parseColor("#7a1f12"), true); banner.setBackgroundColor(Color.parseColor("#fdebe7")); banner.setPadding(dp(16), dp(10), dp(16), dp(10)); banner.setOnClickListener(v -> updateAll()); banner.setVisibility(View.GONE);
+        banner = text("", 13, Color.parseColor("#7a1f12"), true); banner.setBackgroundColor(Color.parseColor("#fdebe7")); banner.setPadding(dp(16), dp(10), dp(16), dp(10)); banner.setOnClickListener(v -> { if (loadFailed) { loadFailed = false; refresh(true); } else updateAll(); }); banner.setVisibility(View.GONE);
         root.addView(banner);
 
         search = new EditText(this); search.setHint("অ্যাপ খুঁজুন"); search.setSingleLine(true); search.setTextSize(15);
@@ -85,6 +92,38 @@ public class MainActivity extends Activity {
         stage.addView(list); root.addView(stage, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(root);
         refresh(true);
+        watchNetwork();
+    }
+
+    /** নেট ফিরে এলে তালিকা লোড ব্যর্থ থাকলে নিজেই আবার চেষ্টা করে। */
+    private void watchNetwork() {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            if (cm == null || Build.VERSION.SDK_INT < 24) return;
+            netCb = new android.net.ConnectivityManager.NetworkCallback() {
+                @Override public void onAvailable(android.net.Network n) { ui.post(() -> { if (loadFailed) { loadFailed = false; refresh(true); } }); }
+            };
+            cm.registerDefaultNetworkCallback(netCb);
+        } catch (Throwable ignore) { }
+    }
+
+    /** স্টোর নিয়ন্ত্রণ: আবার লোড, চলমান কাজ বাতিল/রিসেট, ক্যাশ খালি, সংযোগ-তথ্য। */
+    private void controlMenu() {
+        final String[] items = { "আবার লোড করুন", busy ? "চলমান ডাউনলোড/ইনস্টল বাতিল করুন" : "আটকে থাকা অবস্থা রিসেট করুন", "নামানো ফাইলের ক্যাশ খালি করুন", "সংযোগ ও সংস্করণের তথ্য" };
+        new android.app.AlertDialog.Builder(this).setTitle("স্টোর নিয়ন্ত্রণ").setItems(items, (d, w) -> {
+            if (w == 0) { loadFailed = false; refresh(true); }
+            else if (w == 1) { cancel = true; busy = false; queue.clear(); queueTotal = 0; queueDone = 0; Installer.mark(this, ""); if (dMain != null) dMain.setEnabled(true); if (dBar != null) dBar.setVisibility(View.GONE); banner("চলমান কাজ বাতিল করা হয়েছে", false); }
+            else if (w == 2) { long n = clearCache(new File(getCacheDir(), "apk")); banner("ক্যাশ খালি হয়েছে (" + String.format(Locale.ROOT, "%.1f", n / 1048576.0) + " MB)", false); }
+            else info();
+        }).setNegativeButton("বন্ধ", null).show();
+    }
+    private long clearCache(File dir) { long n = 0; File[] fs = dir.listFiles(); if (fs != null) for (File f : fs) { n += f.length(); f.delete(); } return n; }
+    private void info() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("স্টোর সংস্করণ: ").append(getString(R.string.app_ver)).append("\nস্টোর ঠিকানা: ").append(getString(R.string.store_url))
+          .append("\nঅ্যাপ লোড: ").append(loadFailed ? "ব্যর্থ" : all.size() + "টি").append("\nশেষ যাচাই: ").append(lastCheck == 0 ? "হয়নি" : new java.text.SimpleDateFormat("dd/MM HH:mm", Locale.ROOT).format(new java.util.Date(lastCheck)))
+          .append("\nফোন: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" • Android ").append(Build.VERSION.RELEASE);
+        new android.app.AlertDialog.Builder(this).setTitle("সংযোগ ও সংস্করণ").setMessage(sb.toString()).setPositiveButton("ঠিক আছে", null).show();
     }
 
     /** অ্যাপ হঠাৎ বন্ধ হলে কারণটা (stack trace) রেখে দেয়; পরেরবার খুললে দেখায়, যাতে কপি করে পাঠানো যায়। */
@@ -101,11 +140,25 @@ public class MainActivity extends Activity {
             if (prev != null) prev.uncaughtException(t, e); else System.exit(2);
         });
     }
+    private static String exitName(int r) {
+        switch (r) { case 2: return "সিস্টেম নিজে বন্ধ করেছে"; case 3: return "সিগন্যাল"; case 4: return "জাভা ক্র্যাশ"; case 5: return "নেটিভ ক্র্যাশ"; case 6: return "সাড়া দেয়নি (ANR)"; case 7: return "ফোনের মেমরি কম"; case 8: return "অনুমতি বদল"; case 9: return "ফোর্স-স্টপ"; case 10: return "ব্যবহারকারী/অন্য অ্যাপ"; case 12: return "ব্যবহারকারী বন্ধ করেছেন"; case 13: return "ডিপেন্ডেন্সি"; case 14: return "অন্যান্য"; default: return "অন্য"; }
+    }
     private void showLastCrash() {
         final android.content.SharedPreferences sp = getSharedPreferences("crash", 0);
-        final String last = sp.getString("last", "");
-        if (last.isEmpty()) return;
-        sp.edit().remove("last").apply();
+        String l0 = sp.getString("last", ""), step = sp.getString("step", "");
+        sp.edit().remove("last").putString("step", "").apply();
+        if (l0.isEmpty() && step.isEmpty()) return;
+        StringBuilder lb = new StringBuilder();
+        if (!step.isEmpty()) lb.append("বন্ধ হওয়ার সময় ধাপ: ").append(step).append("\n");
+        if (Build.VERSION.SDK_INT >= 30) {
+            try {
+                android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+                for (android.app.ApplicationExitInfo x : am.getHistoricalProcessExitReasons(null, 0, 3))
+                    lb.append("সিস্টেমের রেকর্ড: কারণ=").append(x.getReason()).append(" (").append(exitName(x.getReason())).append(") ").append(x.getDescription() == null ? "" : x.getDescription()).append("\n");
+            } catch (Throwable ignore) { }
+        }
+        if (!l0.isEmpty()) lb.append("\n").append(l0);
+        final String last = lb.toString();
         TextView tv = new TextView(this); tv.setText(last); tv.setTextSize(11); tv.setTextIsSelectable(true); tv.setPadding(dp(16), dp(8), dp(16), dp(8));
         ScrollView sv = new ScrollView(this); sv.addView(tv);
         new android.app.AlertDialog.Builder(this).setTitle("গতবার অ্যাপ হঠাৎ বন্ধ হয়েছিল").setView(sv)
@@ -115,11 +168,12 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         showLastCrash();
+        if (loadFailed) { loadFailed = false; refresh(true); }
         Installer.listener = (ok, pkg, msg) -> ui.post(() -> { busy = false; if (current != null) { say(msg, ok); renderDetail(); } refresh(false); if (!queue.isEmpty()) { queueDone++; nextInQueue(); } else if (queueTotal > 0) { queueTotal = 0; queueDone = 0; } });
         if (!all.isEmpty()) bg.execute(() -> { store.inspectInstalled(all); ui.post(this::redraw); });
     }
     @Override protected void onPause() { super.onPause(); Installer.listener = null; }
-    @Override protected void onDestroy() { super.onDestroy(); bg.shutdownNow(); }
+    @Override protected void onDestroy() { super.onDestroy(); try { if (netCb != null) ((android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCb); } catch (Throwable ignore) { } bg.shutdownNow(); }
     @Override public void onBackPressed() { if (detail != null) closeDetail(); else super.onBackPressed(); }
 
     // ---------- ডেটা ----------
@@ -129,8 +183,8 @@ public class MainActivity extends Activity {
             try {
                 List<Store.Item> l = store.load(); store.inspectInstalled(l);
                 try { store.check(l); lastCheck = System.currentTimeMillis(); } catch (Exception e) { /* যাচাই-সেবা না পেলে তালিকা তবু দেখাই */ }
-                ui.post(() -> { all.clear(); all.addAll(l); filter(); warnBanner(); debugAutomation(); });
-            } catch (Exception e) { ui.post(() -> banner("সংযোগ হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন", true)); }
+                ui.post(() -> { loadFailed = false; all.clear(); all.addAll(l); filter(); warnBanner(); debugAutomation(); });
+            } catch (Throwable e) { ui.post(() -> { loadFailed = true; banner("সংযোগ হয়নি — এখানে চাপ দিয়ে আবার চেষ্টা করুন (নেট ফিরলে নিজেই চেষ্টা করবে)", true); }); }
         });
     }
     /** শুধু debuggable বিল্ডে: CI স্ক্রিনশটের জন্য intent extra "open" (অ্যাপ-আইডি) ও "act"="install" */
@@ -253,16 +307,20 @@ public class MainActivity extends Activity {
     /** যাচাই → ডাউনলোড → SHA-256/সাইনার মিলিয়ে ইনস্টল। বিবরণ-পাতা না খোলা থাকলেও (সব-হালনাগাদে) চলে। */
     private void fetchAndInstall(Store.Item it) {
         if (busy) return; busy = true; if (dMain != null) dMain.setEnabled(false); if (dBar != null) { dBar.setVisibility(View.VISIBLE); dBar.setProgress(0); }
+        cancel = false;
         bg.execute(() -> {
             try {
+                Installer.mark(this, "স্টোরের যাচাই-তথ্য আনা");
                 ui.post(() -> say(prefix() + "যাচাই-তথ্য আনা হচ্ছে…", true));
                 JSONObject rel = store.release(it.id);
                 if (!rel.optString("package").equals(it.pkg)) throw new SecurityException("প্যাকেজ-নাম মেলেনি — বন্ধ");
                 ui.post(() -> say(prefix() + "✓ স্টোরের স্বাক্ষর মিলেছে। নামছে…", true));
-                File f = store.download(rel, (got, total) -> ui.post(() -> { if (dBar != null) dBar.setProgress((int) (got * 100 / Math.max(1, total))); say(prefix() + String.format(Locale.ROOT, "নামছে… %.1f / %.1f MB", got / 1048576.0, total / 1048576.0), true); }));
+                Installer.mark(this, "APK নামানো");
+                File f = store.download(rel, (got, total) -> { if (cancel) throw new IllegalStateException("বাতিল করা হয়েছে"); ui.post(() -> { if (dBar != null) dBar.setProgress((int) (got * 100 / Math.max(1, total))); say(prefix() + String.format(Locale.ROOT, "নামছে… %.1f / %.1f MB", got / 1048576.0, total / 1048576.0), true); }); });
                 ui.post(() -> { if (dBar != null) dBar.setProgress(100); say(prefix() + "✓ SHA-256 মিলেছে। ইনস্টল হচ্ছে — ফোন চাইলে \"ইনস্টল\" চাপুন।", true); });
                 Installer.install(this, f, it.pkg);
             } catch (Throwable e) {
+                Installer.mark(this, "");
                 ui.post(() -> { busy = false; say(e.getMessage() == null ? "ব্যর্থ হয়েছে: " + e : e.getMessage(), false); if (dBar != null) dBar.setVisibility(View.GONE); if (dMain != null) dMain.setEnabled(true); if (!queue.isEmpty()) { queueDone++; nextInQueue(); } else { queueTotal = 0; queueDone = 0; } });
             }
         });
