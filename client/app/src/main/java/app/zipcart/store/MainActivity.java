@@ -140,8 +140,15 @@ public class MainActivity extends Activity {
             if (prev != null) prev.uncaughtException(t, e); else System.exit(2);
         });
     }
+    /** ApplicationExitInfo.REASON_* (Android ১১+) */
     private static String exitName(int r) {
-        switch (r) { case 2: return "সিস্টেম নিজে বন্ধ করেছে"; case 3: return "সিগন্যাল"; case 4: return "জাভা ক্র্যাশ"; case 5: return "নেটিভ ক্র্যাশ"; case 6: return "সাড়া দেয়নি (ANR)"; case 7: return "ফোনের মেমরি কম"; case 8: return "অনুমতি বদল"; case 9: return "ফোর্স-স্টপ"; case 10: return "ব্যবহারকারী/অন্য অ্যাপ"; case 12: return "ব্যবহারকারী বন্ধ করেছেন"; case 13: return "ডিপেন্ডেন্সি"; case 14: return "অন্যান্য"; default: return "অন্য"; }
+        switch (r) {
+            case 1: return "অ্যাপ নিজে বন্ধ হয়েছে"; case 2: return "সিস্টেম জোর করে বন্ধ করেছে (SIGNAL)"; case 3: return "ফোনের মেমরি কম";
+            case 4: return "জাভা ক্র্যাশ"; case 5: return "নেটিভ ক্র্যাশ"; case 6: return "সাড়া দেয়নি (ANR)"; case 7: return "চালুই হতে পারেনি";
+            case 8: return "অনুমতি বদল"; case 9: return "অতিরিক্ত সম্পদ ব্যবহার"; case 10: return "ব্যবহারকারী/অন্য অ্যাপ বন্ধ করেছে"; case 11: return "ব্যবহারকারী Force stop করেছেন";
+            case 12: return "নির্ভরশীল প্রসেস মরেছে"; case 13: return "অন্যান্য"; case 14: return "ফ্রিজার"; case 15: return "প্যাকেজের অবস্থা বদল"; case 16: return "অ্যাপ হালনাগাদ";
+            default: return "অজানা";
+        }
     }
     private void showLastCrash() {
         final android.content.SharedPreferences sp = getSharedPreferences("crash", 0);
