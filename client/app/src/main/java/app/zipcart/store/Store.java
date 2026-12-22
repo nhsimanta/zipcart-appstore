@@ -163,6 +163,7 @@ final class Store {
             if (got != size || !hex(md.digest()).equals(rel.getString("sha256"))) { part.delete(); throw new SecurityException("✗ ফাইল মেলেনি (পথে বদলে যেতে পারে) — ইনস্টল করা হয়নি"); }
         } catch (Exception e) { part.delete(); throw e; } finally { c.disconnect(); }
         if (!part.renameTo(fin)) throw new IllegalStateException("ফাইল রাখা গেল না");
+        Installer.mark(ctx, "নামানো APK-র সাইনার পড়া");
         try { verifyArchive(fin, rel); } catch (Exception e) { fin.delete(); throw e; }
         try { api.json("/api/apps/" + rel.getString("id") + "/get?k=android", new JSONObject()); } catch (Exception ignore) { /* গণনা জরুরি নয় */ }
         return fin;

@@ -18,6 +18,9 @@ public final class Installer extends BroadcastReceiver {
     interface Listener { void on(boolean ok, String pkg, String msg); }
     static volatile Listener listener;
 
+    /** কোন ধাপে আছি তা লিখে রাখে; অ্যাপ হঠাৎ মরে গেলে পরেরবার কোন ধাপে মরেছিল দেখানো যায়। "" = নিরাপদে শেষ। */
+    static void mark(Context c, String step) { try { c.getSharedPreferences("crash", 0).edit().putString("step", step).commit(); } catch (Throwable ignore) { } }
+
     static void install(Context c, File apk, String pkg) throws Exception {
         PackageInstaller pi = c.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
@@ -25,8 +28,10 @@ public final class Installer extends BroadcastReceiver {
         sp.setInstallReason(PackageManager.INSTALL_REASON_USER);
         // Android ১২+: এই স্টোরের নিজে-ইনস্টল-করা অ্যাপের হালনাগাদে নিশ্চিতকরণ-ডায়ালগ ছাড়াই (শর্ত না মিললে সিস্টেম নিজেই ডায়ালগ দেখায়; আমরা সেটি আগের মতো সামলাই)
         if (Build.VERSION.SDK_INT >= 31) sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+        mark(c, "ইনস্টল-সেশন খোলা");
         int id = pi.createSession(sp);
         try (PackageInstaller.Session s = pi.openSession(id)) {
+            mark(c, "ইনস্টল-সেশনে ফাইল লেখা");
             try (InputStream in = new FileInputStream(apk); OutputStream out = s.openWrite("base.apk", 0, apk.length())) {
                 byte[] b = new byte[65536]; int n;
                 while ((n = in.read(b)) > 0) out.write(b, 0, n);
@@ -34,6 +39,7 @@ public final class Installer extends BroadcastReceiver {
             }
             Intent i = new Intent(c, Installer.class).setAction(ACTION).setPackage(c.getPackageName()).putExtra("pkg", pkg).putExtra("file", apk.getPath());
             int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+            mark(c, "ইনস্টল চালু করা (commit)");
             s.commit(PendingIntent.getBroadcast(c, id, i, fl).getIntentSender());
         } catch (Exception e) { pi.abandonSession(id); throw e; }
     }
@@ -48,9 +54,11 @@ public final class Installer extends BroadcastReceiver {
         String pkg = in.getStringExtra("pkg"), file = in.getStringExtra("file");
         if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent confirm = in.getParcelableExtra(Intent.EXTRA_INTENT);
+            mark(c, "ফোনের ইনস্টল-নিশ্চিতকরণ পর্দা");
             if (confirm != null) { confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(confirm); }
             return;
         }
+        mark(c, "");
         if (file != null) { try { File cf = new File(file).getCanonicalFile(), root = new File(c.getCacheDir(), "apk").getCanonicalFile(); if (cf.getPath().startsWith(root.getPath() + File.separator)) cf.delete(); } catch (Exception ignore) { } }
         boolean ok = st == PackageInstaller.STATUS_SUCCESS;
         String msg = ok ? "ইনস্টল হয়েছে" : reason(st, in.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
