@@ -39,6 +39,11 @@ public final class Installer extends BroadcastReceiver {
     }
 
     @Override public void onReceive(Context c, Intent in) {
+        try { handle(c, in); }
+        catch (Throwable t) { android.widget.Toast.makeText(c, "ইনস্টলের ফল পড়তে সমস্যা: " + t, android.widget.Toast.LENGTH_LONG).show(); }
+    }
+
+    private void handle(Context c, Intent in) {
         int st = in.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         String pkg = in.getStringExtra("pkg"), file = in.getStringExtra("file");
         if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {

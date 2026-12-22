@@ -53,6 +53,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        installCrashRecorder();
         String url = getString(R.string.store_url);
         store = new Store(this, url);
         LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Color.parseColor("#f4f6f5"));
@@ -86,8 +87,34 @@ public class MainActivity extends Activity {
         refresh(true);
     }
 
+    /** অ্যাপ হঠাৎ বন্ধ হলে কারণটা (stack trace) রেখে দেয়; পরেরবার খুললে দেখায়, যাতে কপি করে পাঠানো যায়। */
+    private void installCrashRecorder() {
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            try {
+                java.io.StringWriter sw = new java.io.StringWriter();
+                e.printStackTrace(new java.io.PrintWriter(sw));
+                String head = "সংস্করণ " + getString(R.string.app_ver) + " • Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ") • " + Build.MANUFACTURER + " " + Build.MODEL + "\n\n";
+                String body = sw.toString();
+                getSharedPreferences("crash", 0).edit().putString("last", head + (body.length() > 6000 ? body.substring(0, 6000) : body)).commit();
+            } catch (Throwable ignore) { }
+            if (prev != null) prev.uncaughtException(t, e); else System.exit(2);
+        });
+    }
+    private void showLastCrash() {
+        final android.content.SharedPreferences sp = getSharedPreferences("crash", 0);
+        final String last = sp.getString("last", "");
+        if (last.isEmpty()) return;
+        sp.edit().remove("last").apply();
+        TextView tv = new TextView(this); tv.setText(last); tv.setTextSize(11); tv.setTextIsSelectable(true); tv.setPadding(dp(16), dp(8), dp(16), dp(8));
+        ScrollView sv = new ScrollView(this); sv.addView(tv);
+        new android.app.AlertDialog.Builder(this).setTitle("গতবার অ্যাপ হঠাৎ বন্ধ হয়েছিল").setView(sv)
+            .setPositiveButton("কপি করুন", (d, w) -> { android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE); if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("crash", last)); })
+            .setNegativeButton("বন্ধ", null).show();
+    }
     @Override protected void onResume() {
         super.onResume();
+        showLastCrash();
         Installer.listener = (ok, pkg, msg) -> ui.post(() -> { busy = false; if (current != null) { say(msg, ok); renderDetail(); } refresh(false); if (!queue.isEmpty()) { queueDone++; nextInQueue(); } else if (queueTotal > 0) { queueTotal = 0; queueDone = 0; } });
         if (!all.isEmpty()) bg.execute(() -> { store.inspectInstalled(all); ui.post(this::redraw); });
     }
@@ -235,8 +262,8 @@ public class MainActivity extends Activity {
                 File f = store.download(rel, (got, total) -> ui.post(() -> { if (dBar != null) dBar.setProgress((int) (got * 100 / Math.max(1, total))); say(prefix() + String.format(Locale.ROOT, "নামছে… %.1f / %.1f MB", got / 1048576.0, total / 1048576.0), true); }));
                 ui.post(() -> { if (dBar != null) dBar.setProgress(100); say(prefix() + "✓ SHA-256 মিলেছে। ইনস্টল হচ্ছে — ফোন চাইলে \"ইনস্টল\" চাপুন।", true); });
                 Installer.install(this, f, it.pkg);
-            } catch (Exception e) {
-                ui.post(() -> { busy = false; say(e.getMessage() == null ? "ব্যর্থ হয়েছে" : e.getMessage(), false); if (dBar != null) dBar.setVisibility(View.GONE); if (dMain != null) dMain.setEnabled(true); if (!queue.isEmpty()) { queueDone++; nextInQueue(); } else { queueTotal = 0; queueDone = 0; } });
+            } catch (Throwable e) {
+                ui.post(() -> { busy = false; say(e.getMessage() == null ? "ব্যর্থ হয়েছে: " + e : e.getMessage(), false); if (dBar != null) dBar.setVisibility(View.GONE); if (dMain != null) dMain.setEnabled(true); if (!queue.isEmpty()) { queueDone++; nextInQueue(); } else { queueTotal = 0; queueDone = 0; } });
             }
         });
     }
