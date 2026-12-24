@@ -33,7 +33,7 @@ function entry(a) {
       { q: 'এই অ্যাপ কি নিরাপদ?', a: 'প্রকাশের আগে সিগনেচার, অনুমতি ও কোড স্বয়ংক্রিয়ভাবে যাচাই হয়; ফল এই পেইজের "নিরাপত্তা যাচাই" অংশে প্রকাশ্য। কোনো ঝুঁকি-যাচাই শতভাগ গ্যারান্টি দিতে পারে না।' },
     ],
     ageRating: 'সবার জন্য', priceNote: 'বিনামূল্যে',
-    package: a.package, declaredPermissions: ['android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE', ...perms.map(k => PERM_ID[k])], declaredHosts: [HOST], startUrl: a.startUrl,
+    package: a.package, declaredPermissions: ['android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE', ...perms.map(k => PERM_ID[k])], declaredHosts: a.hosts || [HOST], startUrl: a.startUrl,
     platforms: { web: { url: a.startUrl }, android: { apk: '', sha256: '', size: '', minVersion: 'Android 7' }, ios: { url: '' } },
     changelog: [{ version: VERSION, date: today, notes: 'প্রথম সংস্করণ।' }],
   };
@@ -44,6 +44,7 @@ if (cmd === 'catalog') {
   fs.mkdirSync(path.join(root, 'public/icons'), { recursive: true });
   let added = 0, kept = 0;
   for (const a of apps) {
+    if (a.noCatalog) continue;                         // আলাদা প্রজেক্টের এন্ট্রি হাতে-লেখা (যেমন মিহরাব)
     fs.writeFileSync(path.join(root, `public/icons/${a.id}.svg`), svg(a.glyph, a.color, a.role));
     fs.writeFileSync(path.join(root, `public/icons/${a.id}.png`), png(a.glyph, a.color, 192, 192, { role: a.role }));
     fs.writeFileSync(path.join(root, `public/icons/og-${a.id}.png`), png(a.glyph, a.color, 1200, 630, { rounded: false, fit: 630, role: a.role }));

@@ -81,8 +81,17 @@ export const VERTICALS = [
 
 export const ROLE_META = { customer: ['customer', 'গ্রাহক'], agent: ['agent', 'এজেন্ট'], seller: ['seller', 'বিক্রেতা'], owner: ['seller', 'মালিক'], supplier: ['seller', 'সরবরাহকারী'], hospital: ['seller', 'সেবাদাতা'], driver: ['seller', 'চালক'], operator: ['seller', 'অপারেটর'], consultant: ['seller', 'পরামর্শক'], worker: ['seller', 'কর্মী'] };
 
+// আলাদা প্রজেক্ট (নিজের হোস্ট): ZipCart-এর ভার্টিক্যাল নয়, তাই catalog.json-এর হাতে-লেখা এন্ট্রি catalog কমান্ডে ছোঁয়া হয় না (noCatalog)।
+// মিহরাব = শুধু WebView অ্যাপ (https://mihrab.zipcart.com.bd), অনুমতি INTERNET + নেটওয়ার্ক অবস্থা — SMS/কল/কন্টাক্ট নয়।
+export const STANDALONE = [
+  { id: 'mihrab', vertical: 'mihrab', role: 'customer', roleKey: 'customer', name: 'মিহরাব', glyph: 'mosque', color: '#0b5d3b', category: 'ধর্ম ও সমাজ',
+    tagline: 'স্বচ্ছ চাঁদা, আস্থার মসজিদ', package: 'app.mihrab.mosque', startUrl: 'https://mihrab.zipcart.com.bd/', hosts: ['mihrab.zipcart.com.bd'], perms: { camera: false },
+    description: 'মসজিদের চাঁদা, পাসবই ও হিসাব এক অ্যাপে। কমিটি ও সদস্য নিজ নিজ রোল অনুযায়ী কাজ করেন।',
+    highlights: [['স্বচ্ছ হিসাব', 'আদায়, খরচ ও বকেয়া সবার জন্য পরিষ্কার।'], ['পাসবই', 'নিজের চাঁদার ইতিহাস ও রসিদ।'], ['সহজ পাঠানো', 'বিকাশ/নগদ/QR-এ চাঁদা দেওয়ার নির্দেশনা।']], who: 'মসজিদ কমিটি ও সদস্য', noCatalog: true },
+];
+
 export function expand() {
-  const out = [];
+  const out = [...STANDALONE];
   for (const v of VERTICALS) for (const [role, path, x = {}] of v.roles) {
     const customer = role === 'customer';
     out.push({
