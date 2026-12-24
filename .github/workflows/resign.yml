@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       app_id: { description: 'স্টোরের অ্যাপ-আইডি', required: true, default: 'tajweed-sathi' }
-      apk_path: { description: 'রিপোতে APK-র পথ', required: true, default: 'public/apk/tajweed-sathi-0.9.0.apk' }
-      version: { description: 'সংস্করণ (APK-র সঙ্গে মিলবে)', required: true, default: '0.9.0' }
+      apk_path: { description: 'রিপোতে APK-র পথ', required: true, default: 'public/apk/tajweed-sathi-0.10.0.apk' }
+      version: { description: 'সংস্করণ (APK-র সঙ্গে মিলবে)', required: true, default: '0.10.0' }
 jobs:
   resign:
     runs-on: ubuntu-latest
