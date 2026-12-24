@@ -86,6 +86,15 @@ const list = await (await J('/api/admin/apps', {}, t)).json(); assert.equal(list
 // লুকানো = জনসমক্ষে নেই
 await post('apps', { id: 'demo', name: 'ডেমো', status: 'hidden' });
 assert.ok(!(await (await J('/api/apps')).json()).apps.some(a => a.id === 'demo'));
+// তালিকার বাইরে (unlisted): তালিকা/sitemap-এ নেই, কিন্তু সরাসরি লিংকে পেইজ আছে (noindex); লুকানো-র মতো ৪০৪ নয়
+await post('apps', { id: 'demo', name: 'ডেমো', status: 'unlisted' });
+assert.ok(!(await (await J('/api/apps')).json()).apps.some(a => a.id === 'demo'));
+assert.ok(!(await (await J('/sitemap.xml')).text()).includes('/a/demo'));
+const ul = await J('/a/demo'); assert.equal(ul.status, 200); assert.match(await ul.text(), /name="robots" content="noindex,nofollow"/);
+assert.equal((await J('/api/apps/demo/security')).status, 200);
+const lv = await (await J('/a/tajweed-sathi')).text(); assert.ok(!lv.includes('noindex'));
+await post('apps', { id: 'demo', name: 'ডেমো', status: 'hidden' });
+assert.equal((await J('/a/demo')).status, 404);
 // আইকন ও স্ক্রিনশট
 const png = Buffer.concat([Buffer.from([0x89]), Buffer.from('PNG'), Buffer.alloc(100)]);
 assert.equal((await J('/api/admin/apps/demo/icon?t=png', { method: 'POST', body: png }, t)).status, 200);
