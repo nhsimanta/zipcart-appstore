@@ -15,7 +15,8 @@ const D = (...p) => path.join(DATA(), ...p);
 const MAX_APK = (Number(env('MAX_APK_MB')) || 300) * 1048576;
 const MAX_ICON = 512 * 1024;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.apk': 'application/vnd.android.package-archive', '.webmanifest': 'application/manifest+json' };
-const STATUSES = ['live', 'soon', 'hidden'];
+// unlisted = সরাসরি লিংকে পেইজ ও ডাউনলোড চলে (একই যাচাই-গেট), কিন্তু তালিকা/সার্চ/sitemap/related-এ আসে না, সার্চ-ইঞ্জিনে noindex
+const STATUSES = ['live', 'soon', 'hidden', 'unlisted'];
 const trust = createTrust({ dataDir: DATA, pubDir: PUB });
 const MAX_SHOT = 1024 * 1024;
 
@@ -111,7 +112,7 @@ async function handle(req, res) {
   const u = new URL(req.url, 'http://x'); const p = u.pathname; const M = req.method;
   if (M === 'GET' && p === '/api/apps') {
     const s = readJson(D('stats.json'), {}); const c = loadCatalog();
-    c.apps = c.apps.filter(a => a.status !== 'hidden').map(a => ({ ...publicApp(a), downloads: downloadsOf(s, a.id) }));
+    c.apps = c.apps.filter(a => a.status !== 'hidden' && a.status !== 'unlisted').map(a => ({ ...publicApp(a), downloads: downloadsOf(s, a.id) }));
     return send(res, 200, c);
   }
   if (M === 'GET' && p === '/api/store-key') return send(res, 200, trust.publicKeyInfo());
@@ -241,7 +242,7 @@ async function handle(req, res) {
   if (m) {
     const c = loadCatalog(); const a = c.apps.find(x => x.id === m[1] && x.status !== 'hidden');
     if (!a) return html(res, 404, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><main><h2>অ্যাপ পাওয়া যায়নি</h2><p><a href="/">← সব অ্যাপ</a></p></main>');
-    const related = a.vertical ? c.apps.filter(x => x.vertical === a.vertical && x.id !== a.id && x.status !== 'hidden').slice(0, 6) : [];
+    const related = a.vertical ? c.apps.filter(x => x.vertical === a.vertical && x.id !== a.id && x.status !== 'hidden' && x.status !== 'unlisted').slice(0, 6) : [];
     return html(res, 200, renderAppPage(a, { sec: trust.publicTrust(a), origin: originOf(req), related, downloads: downloadsOf(readJson(D('stats.json'), {}), a.id), abuseReasons: ABUSE_REASONS }));
   }
 
@@ -249,7 +250,7 @@ async function handle(req, res) {
   m = p.match(/^\/apk\/([\w.-]+\.apk)$/);
   if (m) {
     const a = loadCatalog().apps.find(x => x.platforms.android.apk === 'apk/' + m[1]);
-    if (!a || a.status !== 'live') return send(res, 404, 'পাওয়া যায়নি', 'text/plain; charset=utf-8');
+    if (!a || (a.status !== 'live' && a.status !== 'unlisted')) return send(res, 404, 'পাওয়া যায়নি', 'text/plain; charset=utf-8');
     const t = trust.trustOf(a);
     if (!t.downloadable) return send(res, 403, 'নিরাপত্তা যাচাই সম্পন্ন না হওয়ায় ডাউনলোড বন্ধ (' + t.state + ')', 'text/plain; charset=utf-8');
     const f = trust.apkFile(a.platforms.android.apk); if (!f) return send(res, 404, 'পাওয়া যায়নি', 'text/plain; charset=utf-8');
