@@ -88,6 +88,10 @@ export const STANDALONE = [
     tagline: 'স্বচ্ছ চাঁদা, আস্থার মসজিদ', package: 'app.mihrab.mosque', startUrl: 'https://mihrab.zipcart.com.bd/', hosts: ['mihrab.zipcart.com.bd'], perms: { camera: false },
     description: 'মসজিদের চাঁদা, পাসবই ও হিসাব এক অ্যাপে। কমিটি ও সদস্য নিজ নিজ রোল অনুযায়ী কাজ করেন।',
     highlights: [['স্বচ্ছ হিসাব', 'আদায়, খরচ ও বকেয়া সবার জন্য পরিষ্কার।'], ['পাসবই', 'নিজের চাঁদার ইতিহাস ও রসিদ।'], ['সহজ পাঠানো', 'বিকাশ/নগদ/QR-এ চাঁদা দেওয়ার নির্দেশনা।']], who: 'মসজিদ কমিটি ও সদস্য', noCatalog: true },
+  { id: 'masjid-clock', vertical: 'masjid-clock', role: 'customer', roleKey: 'customer', name: 'মসজিদ ঘড়ি', glyph: 'mosque', color: '#0b3b29', category: 'ধর্ম ও সমাজ',
+    tagline: 'নামাজের সময় নিজে হিসাব করে, ফোন থেকে নিয়ন্ত্রণ', package: 'app.zipcart.masjidclock', startUrl: 'https://clock.zipcart.com.bd/app', hosts: ['clock.zipcart.com.bd'], perms: { camera: false, location: true },
+    description: 'মসজিদের নামাজের-সময় ঘড়ির কমিটি/ইমাম/মুয়াজ্জিনের নিয়ন্ত্রণ-অ্যাপ। জামাত ও জুমার সময় বদলানো, ঘোষণা, খুতবার আয়াত-হাদীস পর্দায় দেখানো ও সেটিং — সব ফোন থেকে। ঘড়ি ইন্টারনেট ছাড়াও চলে।',
+    highlights: [['স্বয়ংক্রিয় সময়', 'অবস্থান ও সূচির ধরন অনুযায়ী ওয়াক্ত নিজে হিসাব হয়।'], ['ফোনে নিয়ন্ত্রণ', 'জামাত, ঘোষণা ও খুতবা কমিটি ও ইমাম ফোন থেকে বদলান।'], ['অ্যাপের ভেতরে টিউটোরিয়াল', 'সেটআপ থেকে পরিচালনা পর্যন্ত ধাপে ধাপে বাংলা গাইড।']], who: 'মসজিদ কমিটি, ইমাম ও মুয়াজ্জিন', noCatalog: true },
 ];
 
 export function expand() {

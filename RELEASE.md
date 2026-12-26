@@ -78,3 +78,9 @@ Secrets একবার বসালে GitHub তা আর দেখায় 
 | আপলোডে 413 | nginx-এ আকার সীমা (স্ক্রিপ্ট ৩২০m দেয়) |
 | আপলোডে 422 | স্ক্যান-গেট ব্লক করেছে; বার্তা পড়ুন |
 | ফোনে "স্টোরের কী মেলেনি" | `STORE_KEY_FP` ভুল বা সার্ভারের `store-key.pem` বদলে গেছে |
+
+## মসজিদ ঘড়ি (`masjid-clock`) — যোগ হয়েছে ২০২৬-১২-২৬
+- `factory/apps.mjs`-এর `STANDALONE`-এ, প্যাকেজ `app.zipcart.masjidclock`, শুরু `https://clock.zipcart.com.bd/app`, হোস্ট শুধু `clock.zipcart.com.bd`, অনুমতি INTERNET + নেটওয়ার্ক + আনুমানিক অবস্থান (মসজিদের অবস্থান বসাতে)। `catalog.json`-এ এন্ট্রি `status: "soon"` — APK আপলোড ও স্ক্যান-গেট পার হলে live করুন।
+- বিল্ড ও আপলোড (ধাপ ২-এর ভেরিয়েবলসহ): `VERSION_CODE=1 node factory/gen.mjs build masjid-clock` → `node factory/gen.mjs publish masjid-clock` → `node factory/golive.mjs masjid-clock` (DRY=1 দিলে আগে দেখা যায়)। বা CI: Actions → app-factory → apps = `masjid-clock`।
+- আসল রিলিজ কী ছাড়া সাইন করে আপলোড করবেন না: স্টোর প্রথম সংস্করণের সাইনার পিন করে।
+- ⚠ APK এখনো বিল্ড/আপলোড হয়নি; আসল ফোনে চালানোও হয়নি। Android WebView-তে ওয়েব-পুশ (সদস্য-নোটিফিকেশন) কাজ নাও করতে পারে।
