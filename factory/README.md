@@ -10,7 +10,7 @@
 - targetSdk 35, minSdk 24, v2 সাইনিং।
 
 ## নেটিভ অ্যাপ (`native/<vertical>/`)
-যে ভূমিকায় `apps.mjs`-এ `native: '<flavor>'` আছে (এখন `jatra` → passenger, `jatra-driver` → crew), `build` টেমপ্লেট নয়, `native/<vertical>`-এর Gradle প্রজেক্টের `assemble<Flavor>Release` চালায় — একই রিলিজ কী, একই নাম `out/<id>-<VERSION>.apk`, তাই `publish` আর CI বদলায় না। দেখুন `native/jatra/README.md`।
+যে ভূমিকায় `apps.mjs`-এ `native: '<flavor>'` আছে (এখন `jatra` → passenger, `jatra-driver` → crew), `build` টেমপ্লেট নয়, `native/<vertical>`-এর Gradle প্রজেক্টের `assemble<Flavor>Release` চালায় — একই রিলিজ কী, নাম `out/<id>-<NATIVE_VERSION>.apk` (এখন 1.1.0, versionCode কমপক্ষে `NATIVE_VERSION_CODE` = 2, তাই আগের WebView 1.0.0-এর ওপর আপডেট হিসেবে বসে)। `publish` আগে থেকে থাকা তালিকায় নেটিভ APK তোলার আগে তালিকার অনুমতি, ঘোষিত অনুমতি, বিবরণ ও শুরুর ঠিকানা হালনাগাদ করে (স্ক্যান-গেট ঘোষিত অনুমতি মেলায়); স্ট্যাটাস, ক্যাটাগরি ও অ্যাডমিনের অন্য সম্পাদনা যেমন আছে তেমন থাকে। দেখুন `native/jatra/README.md`।
 
 ## মিহরাব (আলাদা প্রজেক্ট, শুধু WebView)
 `apps.mjs`-এর `STANDALONE` তালিকায় `mihrab` আছে: প্যাকেজ `app.mihrab.mosque`, শুরু `https://mihrab.zipcart.com.bd/`, অনুমোদিত হোস্ট শুধু `mihrab.zipcart.com.bd` (ও তার সাবডোমেইন), অনুমতি INTERNET + নেটওয়ার্ক অবস্থা। `catalog` কমান্ড এর হাতে-লেখা `catalog.json` এন্ট্রি ছোঁয় না। বিল্ড/আপলোড: `node factory/gen.mjs build mihrab` → `publish mihrab` (একই রিলিজ কী)। ক্যামেরা-অনুমতি নেই — মিহরাবে ক্যামেরায় QR-স্ক্যান লাগলে `perms: { camera: true }` ও `catalog.json`-এর `declaredPermissions` একসাথে বদলাতে হবে। আসল ফোনে চালানো হয়নি।
