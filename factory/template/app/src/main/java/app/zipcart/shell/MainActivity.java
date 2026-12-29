@@ -27,7 +27,8 @@ public class MainActivity extends Activity {
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
     s.setAllowFileAccess(false); s.setAllowContentAccess(false);
-    s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); s.setSafeBrowsingEnabled(true); s.setGeolocationEnabled(getResources().getBoolean(R.bool.allow_location));
+    s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); s.setGeolocationEnabled(getResources().getBoolean(R.bool.allow_location));
+    if (android.os.Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(true); // Android 7-এ এই মেথড নেই (ক্র্যাশ করত)
     s.setSaveFormData(false);
     web.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {

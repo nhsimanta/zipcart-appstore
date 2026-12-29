@@ -9,6 +9,9 @@
 - অনুমতি: INTERNET + নেটওয়ার্ক অবস্থা; ক্যামেরা/অবস্থা/মাইক শুধু যে অ্যাপে `perms` দিয়ে ঘোষিত। কোনো SMS/কল-তালিকা/কন্টাক্ট/সব-ফাইল নয়।
 - targetSdk 35, minSdk 24, v2 সাইনিং।
 
+## নেটিভ অ্যাপ (`native/<vertical>/`)
+যে ভূমিকায় `apps.mjs`-এ `native: '<flavor>'` আছে (এখন `jatra` → passenger, `jatra-driver` → crew), `build` টেমপ্লেট নয়, `native/<vertical>`-এর Gradle প্রজেক্টের `assemble<Flavor>Release` চালায় — একই রিলিজ কী, একই নাম `out/<id>-<VERSION>.apk`, তাই `publish` আর CI বদলায় না। দেখুন `native/jatra/README.md`।
+
 ## মিহরাব (আলাদা প্রজেক্ট, শুধু WebView)
 `apps.mjs`-এর `STANDALONE` তালিকায় `mihrab` আছে: প্যাকেজ `app.mihrab.mosque`, শুরু `https://mihrab.zipcart.com.bd/`, অনুমোদিত হোস্ট শুধু `mihrab.zipcart.com.bd` (ও তার সাবডোমেইন), অনুমতি INTERNET + নেটওয়ার্ক অবস্থা। `catalog` কমান্ড এর হাতে-লেখা `catalog.json` এন্ট্রি ছোঁয় না। বিল্ড/আপলোড: `node factory/gen.mjs build mihrab` → `publish mihrab` (একই রিলিজ কী)। ক্যামেরা-অনুমতি নেই — মিহরাবে ক্যামেরায় QR-স্ক্যান লাগলে `perms: { camera: true }` ও `catalog.json`-এর `declaredPermissions` একসাথে বদলাতে হবে। আসল ফোনে চালানো হয়নি।
 

@@ -11,3 +11,7 @@ client/.gradle/
 client/build/
 client/app/build/
 client/out/
+native/*/local.properties
+native/*/.gradle/
+native/*/build/
+native/*/app/build/

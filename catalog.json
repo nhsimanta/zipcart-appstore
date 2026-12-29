@@ -2741,7 +2741,7 @@
       "id": "jatra",
       "name": "যাত্রা",
       "tagline": "ওয়ালেটে ভাড়া — বাস, লঞ্চ, রাইড",
-      "description": "বাস/লঞ্চ/লেগুনায় QR ট্যাপ-ইনে ওয়ালেট থেকে ভাড়া, আন্তঃজেলা সিট বুকিং, গাড়ি/সিএনজি/বাইক রাইড, ভাড়ায় গাড়ি ও মালবাহী সেবা। SOS, সিক্রেট লাইভ-শেয়ার ও রেটিং আছে।",
+      "description": "বাস/লঞ্চ/লেগুনায় QR ট্যাপ-ইনে ওয়ালেট থেকে ভাড়া, আন্তঃজেলা সিট বুকিং, গাড়ি/সিএনজি/বাইক রাইড, ভাড়ায় গাড়ি ও মালবাহী সেবা। SOS, সিক্রেট লাইভ-শেয়ার ও রেটিং আছে।\n\nহ্যান্ডস-ফ্রি (ইচ্ছা করলে চালু): ফোন পকেটে রেখেই বাসে উঠুন — অ্যাপ বাসের ব্লুটুথ সংকেত শুনে ও বাসের সঙ্গে চলা মিলিয়ে নিশ্চিত হলে তবেই ভাড়া ধরে; সন্দেহ হলে আগে জিজ্ঞেস করে। চালু থাকলে একটি নোটিফিকেশন সবসময় থাকে।",
       "category": "পরিবহন",
       "icon": "icons/jatra.svg",
       "ogImage": "icons/og-jatra.png",
@@ -2763,7 +2763,11 @@
       "permissions": [
         "ইন্টারনেট",
         "ক্যামেরা (ছবি তোলা)",
-        "আনুমানিক অবস্থান"
+        "আনুমানিক অবস্থান",
+        "সঠিক অবস্থান (GPS) — হ্যান্ডস-ফ্রি/ডিউটি চালু থাকলে",
+        "কাছের বাসের ব্লুটুথ সংকেত শোনা",
+        "চালু থাকলে পেছনে চলা (সবসময় নোটিফিকেশনসহ)",
+        "নোটিফিকেশন"
       ],
       "highlights": [
         {
@@ -2820,7 +2824,14 @@
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.CAMERA",
-        "android.permission.ACCESS_COARSE_LOCATION"
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "declaredHosts": [
         "zipcart.com.bd"
@@ -2850,9 +2861,9 @@
     },
     {
       "id": "jatra-driver",
-      "name": "যাত্রা চালক",
-      "tagline": "যাত্রা — চালকদের জন্য",
-      "description": "রাইড নিন, আয় ও ব্যালেন্স দেখুন।\n\nবাস/লঞ্চ/লেগুনায় QR ট্যাপ-ইনে ওয়ালেট থেকে ভাড়া, আন্তঃজেলা সিট বুকিং, গাড়ি/সিএনজি/বাইক রাইড, ভাড়ায় গাড়ি ও মালবাহী সেবা। SOS, সিক্রেট লাইভ-শেয়ার ও রেটিং আছে।",
+      "name": "যাত্রা চালক/কন্ডাক্টর",
+      "tagline": "যাত্রা — চালক/কন্ডাক্টরদের জন্য",
+      "description": "ডিউটি চালু করলে ফোন বাসের ব্লুটুথ সংকেত ও গাড়ির অবস্থান পাঠায় (স্ক্রিন বন্ধ থাকলেও); রাইড নিন, আয় ও ব্যালেন্স দেখুন।\n\nবাস/লঞ্চ/লেগুনায় QR ট্যাপ-ইনে ওয়ালেট থেকে ভাড়া, আন্তঃজেলা সিট বুকিং, গাড়ি/সিএনজি/বাইক রাইড, ভাড়ায় গাড়ি ও মালবাহী সেবা। SOS, সিক্রেট লাইভ-শেয়ার ও রেটিং আছে।",
       "category": "পরিবহন",
       "icon": "icons/jatra-driver.svg",
       "ogImage": "icons/og-jatra-driver.png",
@@ -2862,7 +2873,7 @@
       "updated": "2026-12-08",
       "status": "soon",
       "roles": [
-        "চালক"
+        "চালক/কন্ডাক্টর"
       ],
       "vertical": "jatra",
       "role": "seller",
@@ -2874,7 +2885,11 @@
       "permissions": [
         "ইন্টারনেট",
         "ক্যামেরা (ছবি তোলা)",
-        "আনুমানিক অবস্থান"
+        "আনুমানিক অবস্থান",
+        "সঠিক অবস্থান (GPS) — হ্যান্ডস-ফ্রি/ডিউটি চালু থাকলে",
+        "বাসের ব্লুটুথ সংকেত পাঠানো",
+        "চালু থাকলে পেছনে চলা (সবসময় নোটিফিকেশনসহ)",
+        "নোটিফিকেশন"
       ],
       "highlights": [
         {
@@ -2891,7 +2906,7 @@
         }
       ],
       "audience": [
-        "চালক হিসেবে ZipCart-এ কাজ করেন যাঁরা",
+        "চালক/কন্ডাক্টর হিসেবে ZipCart-এ কাজ করেন যাঁরা",
         "ফোনে সহজে, ব্রাউজার ছাড়া ব্যবহার করতে চান এমন যে কেউ"
       ],
       "howItWorks": [
@@ -2901,10 +2916,10 @@
         "নিজের ব্যালেন্স ও বিবরণী দেখুন"
       ],
       "keywords": [
-        "যাত্রা চালক",
+        "যাত্রা চালক/কন্ডাক্টর",
         "পরিবহন",
         "ZipCart",
-        "চালক"
+        "চালক/কন্ডাক্টর"
       ],
       "faq": [
         {
@@ -2931,12 +2946,19 @@
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.CAMERA",
-        "android.permission.ACCESS_COARSE_LOCATION"
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.BLUETOOTH_ADVERTISE",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "declaredHosts": [
         "zipcart.com.bd"
       ],
-      "startUrl": "https://zipcart.com.bd/jatra/drive",
+      "startUrl": "https://zipcart.com.bd/jatra/crew",
       "platforms": {
         "web": {
           "url": "https://zipcart.com.bd/jatra/drive"

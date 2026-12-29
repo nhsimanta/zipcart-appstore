@@ -1,0 +1,41 @@
+plugins { id 'com.android.application' }
+// যাত্রা নেটিভ অ্যাপ — দুই flavor, একই কোড:
+//   passenger → app.zipcart.jatra         (হ্যান্ডস-ফ্রি: বাসের ব্লুটুথ সংকেত শোনা + GPS)
+//   crew      → app.zipcart.jatra.driver  (ডিউটি: বাসের সংকেত পাঠানো + গাড়ির GPS)
+// প্যাকেজ নাম ফ্যাক্টরির আগের WebView অ্যাপের মতোই, তাই একই রিলিজ কী-তে আপডেট হিসেবে বসবে।
+def p = { k, d -> project.hasProperty(k) ? project.property(k) : d }
+def host = p('host', 'zipcart.com.bd')
+android {
+  namespace 'app.zipcart.jatra'
+  compileSdk 35
+  defaultConfig {
+    minSdk 24
+    targetSdk 35
+    versionCode Integer.parseInt(p('versionCode', '1'))
+    versionName p('versionName', '1.0.0')
+    resValue 'string', 'host', host
+    resValue 'string', 'allowed_hosts', p('hosts', host)
+    resValue 'color', 'brand', p('color', '#1d4ed8')
+  }
+  flavorDimensions 'mode'
+  productFlavors {
+    passenger {
+      dimension 'mode'; applicationId 'app.zipcart.jatra'
+      resValue 'string', 'app_name', p('passengerName', 'যাত্রা')
+      resValue 'string', 'start_url', "https://${host}/jatra"
+      resValue 'bool', 'crew_mode', 'false'
+    }
+    crew {
+      dimension 'mode'; applicationId 'app.zipcart.jatra.driver'
+      resValue 'string', 'app_name', p('crewName', 'যাত্রা চালক')
+      resValue 'string', 'start_url', "https://${host}/jatra/crew"
+      resValue 'bool', 'crew_mode', 'true'
+    }
+  }
+  signingConfigs { release {
+    if (System.getenv('ZIP_KEYSTORE')) { storeFile file(System.getenv('ZIP_KEYSTORE')); storePassword System.getenv('ZIP_KEYSTORE_PASSWORD'); keyAlias System.getenv('ZIP_KEY_ALIAS'); keyPassword System.getenv('ZIP_KEY_PASSWORD') }
+  } }
+  buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'; signingConfig signingConfigs.release; debuggable false } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  lint { abortOnError false; checkReleaseBuilds false }
+}

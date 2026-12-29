@@ -8,3 +8,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm test
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: যাত্রা অ্যাপের বিকন-টেস্ট
+        run: bash native/jatra/test/run.sh
