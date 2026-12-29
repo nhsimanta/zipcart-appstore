@@ -12,8 +12,14 @@ const [cmd = 'catalog', ...ids] = process.argv.slice(2);
 const apps = expand().filter(a => !ids.length || ids.includes(a.id));
 const today = new Date().toISOString().slice(0, 10);
 
-const PERM_BN = { camera: 'ক্যামেরা (ছবি তোলা)', location: 'আনুমানিক অবস্থান', mic: 'মাইক্রোফোন (কল)' };
-const PERM_ID = { camera: 'android.permission.CAMERA', location: 'android.permission.ACCESS_COARSE_LOCATION', mic: 'android.permission.RECORD_AUDIO' };
+const PERM_BN = { camera: 'ক্যামেরা (ছবি তোলা)', location: 'আনুমানিক অবস্থান', mic: 'মাইক্রোফোন (কল)',
+  // নেটিভ অ্যাপ (native/…) — শুধু যেখানে ঘোষিত
+  fineLocation: 'সঠিক অবস্থান (GPS) — হ্যান্ডস-ফ্রি/ডিউটি চালু থাকলে', bleScan: 'কাছের বাসের ব্লুটুথ সংকেত শোনা', bleAdvertise: 'বাসের ব্লুটুথ সংকেত পাঠানো',
+  fgs: 'চালু থাকলে পেছনে চলা (সবসময় নোটিফিকেশনসহ)', notify: 'নোটিফিকেশন' };
+const P = 'android.permission.';
+const PERM_ID = { camera: P + 'CAMERA', location: P + 'ACCESS_COARSE_LOCATION', mic: P + 'RECORD_AUDIO',
+  fineLocation: P + 'ACCESS_FINE_LOCATION', bleScan: [P + 'BLUETOOTH_SCAN', P + 'BLUETOOTH', P + 'BLUETOOTH_ADMIN'], bleAdvertise: [P + 'BLUETOOTH_ADVERTISE', P + 'BLUETOOTH', P + 'BLUETOOTH_ADMIN'],
+  fgs: [P + 'FOREGROUND_SERVICE', P + 'FOREGROUND_SERVICE_LOCATION'], notify: P + 'POST_NOTIFICATIONS' };
 const STEPS = { customer: ['অ্যাপ খুলে সাইন-ইন/নিবন্ধন করুন', 'যা খুঁজছেন তা খুঁজে নিন', 'অ্যাপের ভেতরেই বুকিং/অর্ডার ও পেমেন্ট করুন', 'অবস্থা অ্যাপেই দেখুন'], seller: ['ZipCart অ্যাকাউন্টে ঢুকুন', 'আপনার তালিকা/সেবা যোগ করুন', 'অর্ডার ও বুকিং সামলান', 'নিজের ব্যালেন্স ও বিবরণী দেখুন'], agent: ['এজেন্ট অ্যাকাউন্টে ঢুকুন', 'নিজের রেফারেল লিংক শেয়ার করুন', 'বিক্রয় ও কমিশনের বিবরণী দেখুন'] };
 
 function entry(a) {
@@ -33,7 +39,7 @@ function entry(a) {
       { q: 'এই অ্যাপ কি নিরাপদ?', a: 'প্রকাশের আগে সিগনেচার, অনুমতি ও কোড স্বয়ংক্রিয়ভাবে যাচাই হয়; ফল এই পেইজের "নিরাপত্তা যাচাই" অংশে প্রকাশ্য। কোনো ঝুঁকি-যাচাই শতভাগ গ্যারান্টি দিতে পারে না।' },
     ],
     ageRating: 'সবার জন্য', priceNote: 'বিনামূল্যে',
-    package: a.package, declaredPermissions: ['android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE', ...perms.map(k => PERM_ID[k])], declaredHosts: a.hosts || [HOST], startUrl: a.startUrl,
+    package: a.package, declaredPermissions: ['android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE', ...perms.flatMap(k => PERM_ID[k])], declaredHosts: a.hosts || [HOST], startUrl: a.startUrl,
     platforms: { web: { url: a.startUrl }, android: { apk: '', sha256: '', size: '', minVersion: 'Android 7' }, ios: { url: '' } },
     changelog: [{ version: VERSION, date: today, notes: 'প্রথম সংস্করণ।' }],
   };
@@ -68,6 +74,7 @@ if (cmd === 'build') {
   fs.writeFileSync(path.join(tpl, 'local.properties'), `sdk.dir=${process.env.ANDROID_HOME || '/opt/android-sdk'}\n`);
   let fail = 0;
   for (const a of apps) {
+    if (a.native) { if (!buildNative(a)) fail++; continue; }
     fs.writeFileSync(path.join(tpl, 'app/src/main/res/drawable/ic_fg.xml'), vector(a.glyph, a.color, a.role));
     const e = entry(a), P = k => (a.perms?.[k] ? 'true' : 'false');
     const args = ['-q', 'assembleRelease', `-PappId=${a.package}`, `-PappName=${a.name}`, `-PstartUrl=${a.startUrl}`, `-Phosts=${a.hosts.join(',')}`, `-Pcolor=${a.color}`, `-PversionCode=${process.env.VERSION_CODE || VERSION_CODE}`, `-PversionName=${VERSION}`, `-Pcamera=${P('camera')}`, `-Plocation=${P('location')}`, `-Pmic=${P('mic')}`];
@@ -81,6 +88,23 @@ if (cmd === 'build') {
     fs.copyFileSync(apk, dst); console.log(`[${a.id}] ✓ ${dst} (${(fs.statSync(dst).size / 1024).toFixed(0)} KB)`);
   }
   process.exit(fail ? 1 : 0);
+
+  // নেটিভ অ্যাপ (যেমন native/jatra, flavor = a.native): একই রিলিজ কী, একই নাম-রীতি factory/out/<id>-<VERSION>.apk
+  function buildNative(a) {
+    const dir = path.join(root, 'native', a.vertical), flavor = a.native, Cap = flavor[0].toUpperCase() + flavor.slice(1);
+    fs.writeFileSync(path.join(dir, 'local.properties'), `sdk.dir=${process.env.ANDROID_HOME || '/opt/android-sdk'}\n`);
+    fs.writeFileSync(path.join(dir, 'app/src/main/res/drawable/ic_fg.xml'), vector(a.glyph, a.color, a.role));
+    const args = ['-q', `assemble${Cap}Release`, `-Phost=${HOST}`, `-Phosts=${a.hosts.join(',')}`, `-Pcolor=${a.color}`, `-PversionCode=${process.env.VERSION_CODE || VERSION_CODE}`, `-PversionName=${VERSION}`, `-P${flavor === 'crew' ? 'crewName' : 'passengerName'}=${a.name}`];
+    let ok = false;
+    for (let t = 1; t <= 4 && !ok; t++) {
+      const r = spawnSync(process.env.GRADLE || 'gradle', args, { cwd: dir, encoding: 'utf8', env: process.env }); ok = r.status === 0;
+      if (!ok) { console.error(`[${a.id}] বিল্ড ব্যর্থ (চেষ্টা ${t}): ${(r.stderr || '').split('\n').filter(l => !/Picked up/.test(l)).slice(-3).join(' | ')}`); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30000); }
+    }
+    if (!ok) return false;
+    const apk = path.join(dir, `app/build/outputs/apk/${flavor}/release/app-${flavor}-release.apk`), dst = path.join(out, `${a.id}-${VERSION}.apk`);
+    fs.copyFileSync(apk, dst); console.log(`[${a.id}] ✓ নেটিভ ${dst} (${(fs.statSync(dst).size / 1024).toFixed(0)} KB)`);
+    return true;
+  }
 }
 
 if (cmd === 'publish') {

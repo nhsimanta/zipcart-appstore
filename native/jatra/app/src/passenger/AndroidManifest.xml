@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- বাসের সংকেত থেকেই বোঝা হয় যাত্রী কোন বাসে — তাই neverForLocation নয় -->
+  <uses-permission android:name="android.permission.BLUETOOTH_SCAN"/>
+  <application>
+    <service android:name="app.zipcart.jatra.PassengerService" android:exported="false" android:foregroundServiceType="location"/>
+  </application>
+</manifest>

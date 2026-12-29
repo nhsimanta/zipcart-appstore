@@ -4,6 +4,10 @@ export const HOST = process.env.PLATFORM_HOST || 'zipcart.com.bd';
 export const VERSION = '1.0.0', VERSION_CODE = 1;
 
 // roles: [roleKey, startPath, extra]  — customer প্রথমে, অ্যাপ-আইডি = ভার্টিক্যাল; অন্যগুলো <ভার্টিক্যাল>-<role>
+// যাত্রার নেটিভ অ্যাপের অনুমতি (native/jatra-র ম্যানিফেস্টের সঙ্গে হুবহু; gen.mjs PERM_ID)।
+const JATRA_PASSENGER = { camera: true, location: true, fineLocation: true, bleScan: true, fgs: true, notify: true };
+const JATRA_CREW = { camera: true, location: true, fineLocation: true, bleAdvertise: true, fgs: true, notify: true };
+
 export const VERTICALS = [
   { id: 'shop', name: 'ZipCart শপ', glyph: 'cart', color: '#0b5d3b', category: 'কেনাকাটা', tagline: 'দোকান থেকে দরজায় — নিরাপদ অনলাইন কেনাকাটা',
     about: 'ZipCart শপে বিভিন্ন কোম্পানি ও দোকানের পণ্য এক জায়গায়। কার্টে যোগ করুন, ওয়ালেট বা অন্য উপায়ে দাম দিন এবং অর্ডারের অবস্থা অ্যাপেই দেখুন।',
@@ -49,7 +53,10 @@ export const VERTICALS = [
     about: 'বাস/লঞ্চ/লেগুনায় QR ট্যাপ-ইনে ওয়ালেট থেকে ভাড়া, আন্তঃজেলা সিট বুকিং, গাড়ি/সিএনজি/বাইক রাইড, ভাড়ায় গাড়ি ও মালবাহী সেবা। SOS, সিক্রেট লাইভ-শেয়ার ও রেটিং আছে।',
     highlights: [['ট্যাপ করে চড়ুন', 'নেমে পড়লে ভাড়া ওয়ালেট থেকে কাটে।'], ['SOS ও লাইভ-শেয়ার', '৯৯৯, স্বজন ও সাপোর্টে সংকেত; গোপন লিংকে ট্রিপ শেয়ার।'], ['নির্ধারিত ভাড়া', 'রাইডে শুরুতেই ভাড়া জানা যায়।']],
     perms: { camera: true, location: true },
-    roles: [['customer', '/jatra'], ['driver', '/jatra/drive', { who: 'চালক', blurb: 'রাইড নিন, আয় ও ব্যালেন্স দেখুন।' }], ['operator', '/jatra/operator', { who: 'অপারেটর/মালিক', blurb: 'যানবাহন, ক্রু ও রুট সামলান।' }]] },
+    // customer ও driver = নেটিভ অ্যাপ (native/jatra): হ্যান্ডস-ফ্রি ব্লুটুথ + GPS; operator = সাধারণ WebView।
+    roles: [['customer', '/jatra', { native: 'passenger', perms: JATRA_PASSENGER, note: 'হ্যান্ডস-ফ্রি (ইচ্ছা করলে চালু): ফোন পকেটে রেখেই বাসে উঠুন — অ্যাপ বাসের ব্লুটুথ সংকেত শুনে ও বাসের সঙ্গে চলা মিলিয়ে নিশ্চিত হলে তবেই ভাড়া ধরে; সন্দেহ হলে আগে জিজ্ঞেস করে। চালু থাকলে একটি নোটিফিকেশন সবসময় থাকে।' }],
+      ['driver', '/jatra/crew', { who: 'চালক/কন্ডাক্টর', blurb: 'ডিউটি চালু করলে ফোন বাসের ব্লুটুথ সংকেত ও গাড়ির অবস্থান পাঠায় (স্ক্রিন বন্ধ থাকলেও); রাইড নিন, আয় ও ব্যালেন্স দেখুন।', native: 'crew', perms: JATRA_CREW }],
+      ['operator', '/jatra/operator', { who: 'অপারেটর/মালিক', blurb: 'যানবাহন, ক্রু ও রুট সামলান।' }]] },
   { id: 'poramorsho', name: 'পরামর্শ', glyph: 'consult', color: '#6d28d9', category: 'টুলস', tagline: 'ডাক্তার, আইনজীবী, জমি, কর — যাচাই-করা পরামর্শক',
     about: 'যাচাই-করা পরামর্শকের সঙ্গে কল/চ্যাট/চেম্বার বুকিং, অগ্রিম এসক্রো, স্বাক্ষরিত লিখিত পরামর্শ (QR-এ যাচাই) এবং AI সহায়ক। জরুরি স্বাস্থ্য-অবস্থায় আগে ৯৯৯।',
     highlights: [['যাচাই-করা পরামর্শক', 'সনদ ও NID মানুষের চোখে দেখে অনুমোদন।'], ['রেকর্ড হয় না', 'কল রেকর্ড করা হয় না; শুধু যোগদানের লগ।'], ['লিখিত পরামর্শ', 'QR স্ক্যানে সত্যতা যাচাই; ক্লায়েন্টের তথ্য দেখায় না।']],
@@ -103,8 +110,8 @@ export function expand() {
       name: customer ? v.name : `${v.name} ${x.who || role}`, glyph: v.glyph, color: v.color, category: v.category,
       tagline: customer ? v.tagline : `${v.name} — ${x.who}দের জন্য`,
       package: customer ? `app.zipcart.${v.id}` : `app.zipcart.${v.id}.${role}`,
-      startUrl: `https://${HOST}${path}`, hosts: [HOST], perms: v.perms,
-      description: customer ? v.about : `${x.blurb}\n\n${v.about}`, highlights: v.highlights, who: x.who || 'গ্রাহক',
+      startUrl: `https://${HOST}${path}`, hosts: [HOST], perms: x.perms || v.perms, native: x.native,
+      description: (customer ? v.about : `${x.blurb}\n\n${v.about}`) + (x.note ? `\n\n${x.note}` : ''), highlights: v.highlights, who: x.who || 'গ্রাহক',
     });
   }
   return out;

@@ -16,3 +16,9 @@
 - নেটিভ Java, লাইব্রেরি-হীন, প্যাকেজ `app.zipcart.store`। `QUERY_ALL_PACKAGES` চাওয়া যাবে না: স্টোরের অ্যাপ যোগ হলে `node client/gen-manifest.mjs` চালিয়ে `<queries>` হালনাগাদ করুন।
 - স্বাক্ষর-যাচাইয়ের `Canon.java` সার্ভারের `canon()`-এর (lib/trust.js) সঙ্গে হুবহু মিলতে হবে; সার্ভারের স্বাক্ষর-ফরম্যাট বদলালে `bash client/test/run.sh` চালান।
 - ডাউনলোড শুধু স্টোরের নিজের https হোস্ট থেকে; `STORE_KEY_FP` রিলিজ বিল্ডে দিন।
+
+## যাত্রা নেটিভ অ্যাপ (`native/jatra/`, ২০২৬-১২-২৯)
+- হ্যান্ডস-ফ্রি ব্লুটুথ + GPS: `jatra` (যাত্রী) ও `jatra-driver` (চালক/কন্ডাক্টর) ফ্যাক্টরির WebView নয়, এই নেটিভ প্রজেক্ট থেকে বিল্ড হয় (`apps.mjs`-এ `native: 'passenger'|'crew'`; `gen.mjs build` নিজেই বেছে নেয়)। বিস্তারিত `native/jatra/README.md`।
+- অনুমতি বদলালে ম্যানিফেস্ট, `apps.mjs`-এর `JATRA_*` ও `gen.mjs`-এর `PERM_ID` একসাথে বদলান, তারপর `node factory/gen.mjs catalog` (নইলে স্ক্যান-গেট "ঘোষণার বাইরের অনুমতি" ধরে)।
+- বিকনের UUID (`strings.xml` `ble_uuid`) মূল রিপোর `JATRA_BLE_UUID`-এর সঙ্গে হুবহু; প্রকাশের পর কখনো বদলাবেন না। `bash native/jatra/test/run.sh`।
+- মূল রিপোর API: `/api/jatra/ble/{config,report,advertise,hands-free}`, `/api/jatra/app/vehicles`, `/api/jatra/vehicle/ping` — সেশন-কুকি।
