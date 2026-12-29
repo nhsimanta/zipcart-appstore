@@ -5,7 +5,11 @@
 //   publish  — APK স্টোরে আপলোড (env: STORE_URL, ADMIN_KEY); স্টোরের স্ক্যান-গেট রায় দেয়
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { expand, HOST, VERSION, VERSION_CODE } from './apps.mjs';
+import { expand, HOST, VERSION, VERSION_CODE, NATIVE_VERSION, NATIVE_VERSION_CODE } from './apps.mjs';
+// প্রতি অ্যাপের সংস্করণ: নেটিভ অ্যাপ আলাদা (WebView সংস্করণের ওপর আপডেট); versionCode কখনো নামে না।
+const verOf = a => (a.native ? NATIVE_VERSION : VERSION);
+const codeOf = a => Math.max(Number(process.env.VERSION_CODE || VERSION_CODE), a.native ? NATIVE_VERSION_CODE : 0);
+const NATIVE_NOTE = 'নেটিভ অ্যাপ: ইচ্ছা করলে হ্যান্ডস-ফ্রি ব্লুটুথ চড়া (যাত্রী) ও ডিউটি মোড (চালক/কন্ডাক্টর)।';
 import { svg, vector, png, SEED_ICONS } from './lib-icons.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
 const [cmd = 'catalog', ...ids] = process.argv.slice(2);
@@ -26,7 +30,7 @@ function entry(a) {
   const perms = Object.keys(PERM_BN).filter(k => a.perms?.[k]);
   return {
     id: a.id, name: a.name, tagline: a.tagline, description: a.description, category: a.category, icon: `icons/${a.id}.svg`, ogImage: `icons/og-${a.id}.png`, color: a.color, developer: 'ZipCart',
-    version: VERSION, updated: today, status: 'soon', roles: [a.who], vertical: a.vertical, role: a.role,
+    version: verOf(a), updated: today, status: 'soon', roles: [a.who], vertical: a.vertical, role: a.role,
     features: a.highlights.map(h => h[0]), permissions: ['ইন্টারনেট', ...perms.map(k => PERM_BN[k])],
     highlights: a.highlights.map(([t, d]) => ({ t, d })),
     audience: [a.who + (a.roleKey === 'customer' ? '' : ' হিসেবে ZipCart-এ কাজ করেন যাঁরা'), 'ফোনে সহজে, ব্রাউজার ছাড়া ব্যবহার করতে চান এমন যে কেউ'].filter(Boolean),
@@ -41,7 +45,7 @@ function entry(a) {
     ageRating: 'সবার জন্য', priceNote: 'বিনামূল্যে',
     package: a.package, declaredPermissions: ['android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE', ...perms.flatMap(k => PERM_ID[k])], declaredHosts: a.hosts || [HOST], startUrl: a.startUrl,
     platforms: { web: { url: a.startUrl }, android: { apk: '', sha256: '', size: '', minVersion: 'Android 7' }, ios: { url: '' } },
-    changelog: [{ version: VERSION, date: today, notes: 'প্রথম সংস্করণ।' }],
+    changelog: [{ version: verOf(a), date: today, notes: a.native ? NATIVE_NOTE : 'প্রথম সংস্করণ।' }],
   };
 }
 
@@ -94,14 +98,14 @@ if (cmd === 'build') {
     const dir = path.join(root, 'native', a.vertical), flavor = a.native, Cap = flavor[0].toUpperCase() + flavor.slice(1);
     fs.writeFileSync(path.join(dir, 'local.properties'), `sdk.dir=${process.env.ANDROID_HOME || '/opt/android-sdk'}\n`);
     fs.writeFileSync(path.join(dir, 'app/src/main/res/drawable/ic_fg.xml'), vector(a.glyph, a.color, a.role));
-    const args = ['-q', `assemble${Cap}Release`, `-Phost=${HOST}`, `-Phosts=${a.hosts.join(',')}`, `-Pcolor=${a.color}`, `-PversionCode=${process.env.VERSION_CODE || VERSION_CODE}`, `-PversionName=${VERSION}`, `-P${flavor === 'crew' ? 'crewName' : 'passengerName'}=${a.name}`];
+    const args = ['-q', `assemble${Cap}Release`, `-Phost=${HOST}`, `-Phosts=${a.hosts.join(',')}`, `-Pcolor=${a.color}`, `-PversionCode=${codeOf(a)}`, `-PversionName=${verOf(a)}`, `-P${flavor === 'crew' ? 'crewName' : 'passengerName'}=${a.name}`];
     let ok = false;
     for (let t = 1; t <= 4 && !ok; t++) {
       const r = spawnSync(process.env.GRADLE || 'gradle', args, { cwd: dir, encoding: 'utf8', env: process.env }); ok = r.status === 0;
       if (!ok) { console.error(`[${a.id}] বিল্ড ব্যর্থ (চেষ্টা ${t}): ${(r.stderr || '').split('\n').filter(l => !/Picked up/.test(l)).slice(-3).join(' | ')}`); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30000); }
     }
     if (!ok) return false;
-    const apk = path.join(dir, `app/build/outputs/apk/${flavor}/release/app-${flavor}-release.apk`), dst = path.join(out, `${a.id}-${VERSION}.apk`);
+    const apk = path.join(dir, `app/build/outputs/apk/${flavor}/release/app-${flavor}-release.apk`), dst = path.join(out, `${a.id}-${verOf(a)}.apk`);
     fs.copyFileSync(apk, dst); console.log(`[${a.id}] ✓ নেটিভ ${dst} (${(fs.statSync(dst).size / 1024).toFixed(0)} KB)`);
     return true;
   }
@@ -112,13 +116,22 @@ if (cmd === 'publish') {
   if (!base || !key) { console.error('STORE_URL ও ADMIN_KEY দরকার'); process.exit(2); }
   const login = await fetch(base + '/api/admin/login', { method: 'POST', body: JSON.stringify({ key }) }); const tok = (await login.json()).token; if (!tok) { console.error('অ্যাডমিন লগইন ব্যর্থ'); process.exit(2); }
   const H = { authorization: 'Bearer ' + tok };
-  const have = new Set((await (await fetch(base + '/api/admin/apps', { headers: H })).json()).apps.map(x => x.id));
+  const olds = (await (await fetch(base + '/api/admin/apps', { headers: H })).json()).apps, have = new Set(olds.map(x => x.id));
   let bad = 0;
   for (const a of apps) {
-    const f = path.join(here, 'out', `${a.id}-${VERSION}.apk`); if (!fs.existsSync(f)) { console.log(`[${a.id}] APK নেই, বাদ`); continue; }
+    const f = path.join(here, 'out', `${a.id}-${verOf(a)}.apk`); if (!fs.existsSync(f)) { console.log(`[${a.id}] APK নেই, বাদ`); continue; }
     if (!have.has(a.id)) { const r = await fetch(base + '/api/admin/apps', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ ...entry(a), isNew: true, web: a.startUrl, minAndroid: 'Android 7', changeNote: 'প্রথম সংস্করণ।' }) }); if (!r.ok) { console.error(`[${a.id}] এন্ট্রি ব্যর্থ`, await r.text()); bad++; continue; } }
-    const r = await fetch(`${base}/api/admin/apps/${a.id}/apk?version=${VERSION}`, { method: 'POST', headers: H, body: fs.readFileSync(f) }); const j = await r.json();
-    if (!r.ok) { console.error(`[${a.id}] ✗ ${j.error}`); bad++; } else console.log(`[${a.id}] আপলোড → ${j.trust.state}`);
+    else if (a.native) {
+      // আগের WebView তালিকার ওপর নেটিভ APK: স্ক্যান-গেট ঘোষিত অনুমতি দেখে, তাই আগে তালিকার অনুমতি/বিবরণ হালনাগাদ।
+      // অ্যাডমিনের অন্য সম্পাদনা (স্ট্যাটাস, ক্যাটাগরি, ট্যাগলাইন, FAQ …) যেমন আছে থাকে।
+      const old = olds.find(x => x.id === a.id), e = entry(a);
+      const body = { ...old, name: e.name, description: e.description, roles: e.roles, permissions: e.permissions, declaredPermissions: e.declaredPermissions, declaredHosts: e.declaredHosts, startUrl: e.startUrl, package: e.package,
+        version: verOf(a), status: old.status, web: a.startUrl, ios: old.platforms?.ios?.url || '', minAndroid: old.platforms?.android?.minVersion || 'Android 7', changeNote: NATIVE_NOTE };
+      const r = await fetch(base + '/api/admin/apps', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      if (!r.ok) { console.error(`[${a.id}] তালিকা হালনাগাদ ব্যর্থ`, await r.text()); bad++; continue; }
+    }
+    const r = await fetch(`${base}/api/admin/apps/${a.id}/apk?version=${verOf(a)}`, { method: 'POST', headers: H, body: fs.readFileSync(f) }); const j = await r.json();
+    if (!r.ok) { console.error(`[${a.id}] ✗ ${j.error}`); bad++; } else console.log(`[${a.id}] আপলোড → ${j.trust.state}${j.trust.reason ? ' (' + j.trust.reason + ')' : ''}`);
   }
   process.exit(bad ? 1 : 0);
 }

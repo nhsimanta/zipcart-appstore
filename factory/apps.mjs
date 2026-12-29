@@ -2,6 +2,8 @@
 // পথগুলো মূল রিপোর app/ ফোল্ডারের আসল রুট। কোনো আয়ের নিশ্চয়তা নয়: কমিশন শুধু যাচাই-করা বিক্রয়ে।
 export const HOST = process.env.PLATFORM_HOST || 'zipcart.com.bd';
 export const VERSION = '1.0.0', VERSION_CODE = 1;
+// নেটিভ অ্যাপের (native/<vertical>) নিজস্ব সংস্করণ: আগের WebView 1.0.0-এর ওপর আপডেট হিসেবে বসে, তাই versionCode বেশি।
+export const NATIVE_VERSION = '1.1.0', NATIVE_VERSION_CODE = 2;
 
 // roles: [roleKey, startPath, extra]  — customer প্রথমে, অ্যাপ-আইডি = ভার্টিক্যাল; অন্যগুলো <ভার্টিক্যাল>-<role>
 // যাত্রার নেটিভ অ্যাপের অনুমতি (native/jatra-র ম্যানিফেস্টের সঙ্গে হুবহু; gen.mjs PERM_ID)।
