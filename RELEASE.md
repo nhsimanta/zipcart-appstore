@@ -38,6 +38,13 @@ VERSION_NAME=1.0.0 node client/build.mjs publish                  # স্ক্
 - `STORE_KEY_FP` ছাড়া বিল্ড হয় ঠিকই, কিন্তু ফোনের অ্যাপ প্রথমবারে কী পিন করে (কম নিরাপদ) — তাই ছাড়বেন না।
 - আপলোডের ফল সম্ভবত **"পর্যালোচনা, গ্রেড C"** (অন্য অ্যাপ ইনস্টল করে বলে) — স্বাভাবিক।
 
+## ৩ক. ট্রেজারি (মালিকের একার অ্যাপ)
+```bash
+node factory/gen.mjs build treasury      # → factory/out/treasury-1.0.0.apk (রিলিজ কী দিয়ে সাইন)
+node factory/gen.mjs publish treasury    # স্ক্যান-গেটে আপলোড; অবস্থা "তালিকার বাইরে" থাকবে
+```
+অ্যাডমিন প্যানেলে অবস্থা **তালিকার বাইরে**-ই রাখুন (সবার জন্য "লাইভ" নয়) এবং সরাসরি লিংক `https://store.zipcart.com.bd/a/treasury` শুধু নিজে ব্যবহার করুন। প্যাকেজ `app.zipcart.treasury`।
+
 ## ৪. ৩৭টি অ্যাপ
 ```bash
 node factory/gen.mjs catalog                      # ক্যাটালগ ও আইকন

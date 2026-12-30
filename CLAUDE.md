@@ -22,3 +22,9 @@
 - অনুমতি বদলালে ম্যানিফেস্ট, `apps.mjs`-এর `JATRA_*` ও `gen.mjs`-এর `PERM_ID` একসাথে বদলান, তারপর `node factory/gen.mjs catalog` (নইলে স্ক্যান-গেট "ঘোষণার বাইরের অনুমতি" ধরে)।
 - বিকনের UUID (`strings.xml` `ble_uuid`) মূল রিপোর `JATRA_BLE_UUID`-এর সঙ্গে হুবহু; প্রকাশের পর কখনো বদলাবেন না। `bash native/jatra/test/run.sh`।
 - মূল রিপোর API: `/api/jatra/ble/{config,report,advertise,hands-free}`, `/api/jatra/app/vehicles`, `/api/jatra/vehicle/ping` — সেশন-কুকি।
+
+## ট্রেজারি (`treasury`, ২০২৬-১২-৩০)
+- মূল রিপোর মালিক-একার "AI Personal Treasury OS" (`/treasury`, শুধু Super Admin; উত্তরাধিকার বিভাগ ডিফল্টে বন্ধ) — `factory/apps.mjs`-এর `VERTICALS`-এ `treasury` (শুধু WebView, অনুমতি INTERNET + নেটওয়ার্ক অবস্থা, ক্যামেরা নেই), প্যাকেজ `app.zipcart.treasury`, শুরু `https://zipcart.com.bd/treasury`।
+- অবস্থা **`unlisted`** (তালিকার বাইরে, সরাসরি লিংক `/a/treasury`, noindex) — সবার জন্য নয়; অন্য কেউ খুললেও মূল সাইট তাকে ফেরত পাঠায়। **`live` করবেন না** (ইচ্ছা করে)।
+- APK এখনো নেই: রিলিজ কী ছাড়া বিল্ড হয় না। মালিক নিজের কম্পিউটারে `RELEASE.md` ধরে `build treasury` → `publish treasury`; এর আগে পর্যন্ত পেইজের "ওয়েবে খুলুন / হোম স্ক্রিনে যোগ করুন" চলে।
+- মূল রিপোতে Treasury-র বাকি মানুষ-নির্ভর ধাপগুলো: `docs/treasury-os/NEXT_STEPS.md`।
