@@ -18,3 +18,7 @@ main{max-width:980px;margin:0 auto;padding:14px 16px 40px}
 .chip{display:inline-block;font-size:.72rem;border-radius:10px;padding:1px 8px;background:var(--b);color:var(--t);margin-top:4px}
 .chip.gA,.chip.gB{background:#d6efdd;color:#0a5a2c}.chip.gC{background:#fbe9c6;color:#7a5410}.chip.gD,.chip.warn{background:#f6d4d0;color:#8a2a20}
 .cb{min-width:0}.card p{overflow-wrap:anywhere}.trust{margin-top:18px;font-size:.88rem}
+
+/* কম্পিউটার থেকে ফোনে ইনস্টল */
+#push input{width:100%;font:inherit;padding:10px;margin-bottom:6px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t)}#push input[hidden]{display:none}#push .row{margin:8px 0;align-items:center}#push p{margin:6px 0;overflow-wrap:anywhere}
+.link{background:none;border:0;padding:0;color:var(--m);text-decoration:underline;font:inherit;font-size:.85rem;cursor:pointer}

@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     private final ExecutorService bg = Executors.newFixedThreadPool(3);
     private final Handler ui = new Handler(Looper.getMainLooper());
     private Store store;
+    private Account account; private List<Account.Ask> asks = new ArrayList<>(); private String openId;
     private final List<Store.Item> all = new ArrayList<>(), shown = new ArrayList<>();
     private volatile boolean cancel, loadFailed; private android.net.ConnectivityManager.NetworkCallback netCb;
     private ListView list; private TextView banner; private EditText search; private BaseAdapter adapter;
@@ -57,6 +58,9 @@ public class MainActivity extends Activity {
         installCrashRecorder();
         String url = getString(R.string.store_url);
         store = new Store(this, url);
+        account = new Account(this, store.api);
+        if (account.loggedIn()) Account.schedule(this);
+        openId = getIntent().getStringExtra(Account.EXTRA_APP);
         LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Color.parseColor("#f4f6f5"));
         root.setOnApplyWindowInsetsListener((v, in) -> { v.setPadding(0, Build.VERSION.SDK_INT >= 30 ? in.getInsets(WindowInsets.Type.systemBars()).top : in.getSystemWindowInsetTop(), 0, Build.VERSION.SDK_INT >= 30 ? in.getInsets(WindowInsets.Type.systemBars()).bottom : in.getSystemWindowInsetBottom()); return in; });
 
@@ -65,13 +69,14 @@ public class MainActivity extends Activity {
         head.addView(text("প্রতিটি অ্যাপ প্রকাশের আগে ও ইনস্টলের সময় যাচাই হয়", 12, Color.parseColor("#cfe8dc"), false));
         LinearLayout ctl = new LinearLayout(this); ctl.setOrientation(LinearLayout.HORIZONTAL); ctl.setPadding(0, dp(8), 0, 0);
         Button bRe = button("↻ আবার লোড", false); bRe.setTextSize(13); bRe.setOnClickListener(v -> { loadFailed = false; refresh(true); });
-        Button bCt = button("⚙ স্টোর নিয়ন্ত্রণ", false); bCt.setTextSize(13); bCt.setOnClickListener(v -> controlMenu());
+        Button bCt = button("⚙ নিয়ন্ত্রণ", false); bCt.setTextSize(13); bCt.setOnClickListener(v -> controlMenu());
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -2, 1f); cl.setMargins(0, 0, dp(6), 0);
-        ctl.addView(bRe, cl); ctl.addView(bCt, new LinearLayout.LayoutParams(0, -2, 1f));
+        Button bAc = button("👤 অ্যাকাউন্ট", false); bAc.setTextSize(13); bAc.setOnClickListener(v -> accountMenu());
+        ctl.addView(bRe, cl); ctl.addView(bAc, cl); ctl.addView(bCt, new LinearLayout.LayoutParams(0, -2, 1f));
         head.addView(ctl);
         root.addView(head);
 
-        banner = text("", 13, Color.parseColor("#7a1f12"), true); banner.setBackgroundColor(Color.parseColor("#fdebe7")); banner.setPadding(dp(16), dp(10), dp(16), dp(10)); banner.setOnClickListener(v -> { if (loadFailed) { loadFailed = false; refresh(true); } else updateAll(); }); banner.setVisibility(View.GONE);
+        banner = text("", 13, Color.parseColor("#7a1f12"), true); banner.setBackgroundColor(Color.parseColor("#fdebe7")); banner.setPadding(dp(16), dp(10), dp(16), dp(10)); banner.setOnClickListener(v -> { if (loadFailed) { loadFailed = false; refresh(true); } else if (!asks.isEmpty()) openAsked(asks.get(0).id); else updateAll(); }); banner.setVisibility(View.GONE);
         root.addView(banner);
 
         search = new EditText(this); search.setHint("অ্যাপ খুঁজুন"); search.setSingleLine(true); search.setTextSize(15);
@@ -178,6 +183,12 @@ public class MainActivity extends Activity {
         if (loadFailed) { loadFailed = false; refresh(true); }
         Installer.listener = (ok, pkg, msg) -> ui.post(() -> { busy = false; if (current != null) { say(msg, ok); renderDetail(); } refresh(false); if (!queue.isEmpty()) { queueDone++; nextInQueue(); } else if (queueTotal > 0) { queueTotal = 0; queueDone = 0; } });
         if (!all.isEmpty()) bg.execute(() -> { store.inspectInstalled(all); ui.post(this::redraw); });
+        syncAsks();
+    }
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i); String id = i.getStringExtra(Account.EXTRA_APP);
+        if (id == null) return;
+        if (all.isEmpty()) { openId = id; refresh(false); } else openAsked(id);
     }
     @Override protected void onPause() { super.onPause(); Installer.listener = null; }
     @Override protected void onDestroy() { super.onDestroy(); try { if (netCb != null) ((android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCb); } catch (Throwable ignore) { } bg.shutdownNow(); }
@@ -190,7 +201,7 @@ public class MainActivity extends Activity {
             try {
                 List<Store.Item> l = store.load(); store.inspectInstalled(l);
                 try { store.check(l); lastCheck = System.currentTimeMillis(); } catch (Exception e) { /* যাচাই-সেবা না পেলে তালিকা তবু দেখাই */ }
-                ui.post(() -> { loadFailed = false; all.clear(); all.addAll(l); filter(); warnBanner(); debugAutomation(); });
+                ui.post(() -> { loadFailed = false; all.clear(); all.addAll(l); filter(); warnBanner(); debugAutomation(); if (openId != null) { openAsked(openId); openId = null; } syncAsks(); });
             } catch (Throwable e) { ui.post(() -> { loadFailed = true; banner("সংযোগ হয়নি — এখানে চাপ দিয়ে আবার চেষ্টা করুন (নেট ফিরলে নিজেই চেষ্টা করবে)", true); }); }
         });
     }
@@ -210,7 +221,8 @@ public class MainActivity extends Activity {
     private void warnBanner() {
         int bad = 0, upd = 0;
         for (Store.Item it : all) { if (it.checkStatus.equals("revoked") || it.checkStatus.equals("signer-mismatch")) bad++; else if (it.checkStatus.equals("update") || it.checkStatus.equals("update-required")) upd++; }
-        if (bad > 0) banner("⚠ আপনার ফোনের " + bn(bad) + "টি অ্যাপে নিরাপত্তা-সমস্যা ধরা পড়েছে — অ্যাপে ঢুকে দেখুন", true);
+        if (bad == 0 && !asks.isEmpty()) banner("💻 কম্পিউটার থেকে অনুরোধ: " + asks.get(0).name + (asks.size() > 1 ? " (আরও " + bn(asks.size() - 1) + "টি)" : "") + " — ইনস্টল করতে এখানে চাপুন", false);
+        else if (bad > 0) banner("⚠ আপনার ফোনের " + bn(bad) + "টি অ্যাপে নিরাপত্তা-সমস্যা ধরা পড়েছে — অ্যাপে ঢুকে দেখুন", true);
         else if (upd > 0) banner(queueTotal > 0 ? bn(queueTotal) + "টি অ্যাপ হালনাগাদ হচ্ছে…" : bn(upd) + "টি অ্যাপের নতুন সংস্করণ আছে — সব হালনাগাদ করতে এখানে চাপুন", false);
         else banner(null, false);
     }
@@ -305,6 +317,7 @@ public class MainActivity extends Activity {
             if (l != null) startActivity(l); else say("অ্যাপ খোলা গেল না", false);
             return;
         }
+        dismissAsk(it.id);
         if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
             say("প্রথমে \"এই উৎস থেকে অ্যাপ ইনস্টল\" অনুমতি দিন, তারপর ফিরে এসে আবার চাপুন।", false);
             startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); return;
@@ -347,6 +360,68 @@ public class MainActivity extends Activity {
         nextInQueue();
     }
     private void say(String t, boolean ok) { if (dStatus != null) { dStatus.setText(t); dStatus.setTextColor(Color.parseColor(ok ? "#0b4d31" : "#7a1f12")); } }
+
+    // ---------- অ্যাকাউন্ট: কম্পিউটার থেকে পাঠানো ইনস্টল ----------
+    private void syncAsks() {
+        if (!account.loggedIn()) return;
+        bg.execute(() -> {
+            try {
+                List<Account.Ask> l = account.pending();
+                ui.post(() -> { asks = l; if (!all.isEmpty() && !loadFailed) warnBanner(); });
+            } catch (Exception ignore) { /* পরের বার */ }
+        });
+    }
+    /** অনুরোধের অ্যাপটির পাতা খোলে; ইনস্টল ব্যবহারকারী নিজে চাপলে তবেই */
+    private void openAsked(String id) {
+        for (Store.Item it : all) if (it.id.equals(id)) {
+            if (detail != null) closeDetail();
+            openDetail(it);
+            if (it.installed() && !it.checkStatus.startsWith("update")) { say("অ্যাপটি এই ফোনে আগে থেকেই আছে।", true); dismissAsk(id); }
+            return;
+        }
+    }
+    private void dismissAsk(String id) {
+        boolean had = false;
+        for (java.util.Iterator<Account.Ask> i = asks.iterator(); i.hasNext(); ) if (i.next().id.equals(id)) { i.remove(); had = true; }
+        if (!had) return;
+        warnBanner(); bg.execute(() -> account.done(id));
+    }
+    private void accountMenu() {
+        if (!account.loggedIn()) { askEmail(); return; }
+        new android.app.AlertDialog.Builder(this).setTitle(account.email())
+            .setMessage("কম্পিউটারে " + getString(R.string.store_url) + " খুলে একই ইমেইলে লগইন করুন, তারপর অ্যাপের পাতায় এই ফোনটি বেছে \"ইনস্টল\" চাপুন।")
+            .setPositiveButton("ঠিক আছে", null)
+            .setNegativeButton("লগ আউট", (d, w) -> bg.execute(() -> { account.logout(); ui.post(() -> { asks = new ArrayList<>(); warnBanner(); banner("লগ আউট হয়েছে", false); }); })).show();
+    }
+    private EditText field(String hint, int type) { EditText e = new EditText(this); e.setHint(hint); e.setSingleLine(true); e.setInputType(type); return e; }
+    private void askEmail() {
+        EditText e = field("আপনার ইমেইল", android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        ask("লগইন: কম্পিউটার থেকে ইনস্টল", "ইমেইলে ৬ সংখ্যার কোড যাবে। ইমেইল ও ফোনের মডেল-নাম স্টোরে রাখা হয়।", e, "কোড পাঠান", () -> {
+            String email = e.getText().toString().trim();
+            account.sendCode(email);
+            ui.post(() -> askCode(email));
+        });
+    }
+    private void askCode(String email) {
+        EditText c = field("৬ সংখ্যার কোড", android.text.InputType.TYPE_CLASS_NUMBER);
+        ask("কোড দিন", email + " ঠিকানায় কোড গেছে (স্প্যাম ফোল্ডারও দেখুন)।", c, "লগইন", () -> {
+            account.login(email, c.getText().toString().trim());
+            ui.post(() -> {
+                banner("লগইন হয়েছে: " + email, false);
+                if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, 1);
+                syncAsks();
+            });
+        });
+    }
+    private interface Net { void run() throws Exception; }
+    private void ask(String title, String msg, EditText field, String ok, Net net) {
+        FrameLayout box = new FrameLayout(this); box.setPadding(dp(20), 0, dp(20), 0); box.addView(field);
+        new android.app.AlertDialog.Builder(this).setTitle(title).setMessage(msg).setView(box).setNegativeButton("বন্ধ", null)
+            .setPositiveButton(ok, (d, w) -> bg.execute(() -> {
+                try { net.run(); }
+                catch (Exception x) { ui.post(() -> android.widget.Toast.makeText(this, x instanceof Api.ApiError ? x.getMessage() : "সংযোগ হয়নি; আবার চেষ্টা করুন", android.widget.Toast.LENGTH_LONG).show()); }
+            })).show();
+    }
 
     // ---------- ছোট সাহায্যকারী ----------
     private boolean isBad(Store.Item it) { return it.checkStatus.equals("revoked") || it.checkStatus.equals("signer-mismatch"); }

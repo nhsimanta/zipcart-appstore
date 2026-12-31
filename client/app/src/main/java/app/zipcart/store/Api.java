@@ -11,6 +11,8 @@ import java.nio.charset.StandardCharsets;
 /** স্টোরের সার্ভারের সঙ্গে কথা: শুধু https, রিডাইরেক্ট অনুসরণ নেই, আকার-সীমা আছে। ব্যাকগ্রাউন্ড থ্রেড থেকে ডাকুন। */
 final class Api {
     final String base, ua; final boolean allowHttp;
+    /** লগইন-করা ফোনের টোকেন; শুধু নিজের হোস্টের JSON-অনুরোধে যায় */
+    volatile String auth = "";
     /** allowHttp শুধু debug বিল্ডে (res/values-এর allow_http), রিলিজে সবসময় false */
     Api(String base, String ua, boolean allowHttp) { this.base = base.replaceAll("/+$", ""); this.ua = ua; this.allowHttp = allowHttp; }
 
@@ -53,6 +55,7 @@ final class Api {
     JSONObject json(String path, JSONObject body) throws Exception {
         HttpURLConnection c = open(base + path, body == null ? "GET" : "POST");
         try {
+            if (!auth.isEmpty()) c.setRequestProperty("Authorization", "Bearer " + auth);
             if (body != null) {
                 c.setDoOutput(true); c.setRequestProperty("Content-Type", "application/json");
                 try (OutputStream os = c.getOutputStream()) { os.write(body.toString().getBytes(StandardCharsets.UTF_8)); }

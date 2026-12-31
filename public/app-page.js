@@ -47,3 +47,48 @@
     try { const r = await fetch(`/api/apps/${id}/report`, { method: 'POST', body: JSON.stringify(b) }); const j = await r.json(); m.textContent = r.ok ? j.note : (j.error || 'ব্যর্থ'); if (r.ok) f.reset(); } catch { m.textContent = 'সংযোগ হয়নি'; }
   });
 })();
+// কম্পিউটার থেকে নিজের ফোনে ইনস্টল: ইমেইল-কোডে লগইন → ফোন বাছাই → ফোনের Zip Store-এ অনুরোধ যায়।
+(async () => {
+  const box = document.getElementById('push'); if (!box) return;
+  try { if (!(await (await fetch('/api/account/config')).json()).enabled) return; } catch { return; }
+  const KEY = 'zs-account', appId = box.dataset.id;
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const msg = el('p', { className: 'm' }); msg.setAttribute('role', 'status');
+  const say = (t, cls = '') => { msg.textContent = t; msg.className = 'm ' + cls; };
+  async function api(path, body, method) {
+    const r = await fetch('/api/account/' + path, { method: method || (body ? 'POST' : 'GET'), headers: { authorization: 'Bearer ' + (localStorage.getItem(KEY) || '') }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json(); if (!r.ok) { if (r.status === 401 && path !== 'verify') localStorage.removeItem(KEY); throw Object.assign(new Error(j.error || 'ব্যর্থ'), { status: r.status }); } return j;
+  }
+  const run = fn => async e => { e?.preventDefault(); say(''); try { await fn(); } catch (x) { if (x.status === 401 && !localStorage.getItem(KEY) && box.dataset.view !== 'login') login(); say(x.message, 'errc'); } };
+  const show = (view, ...kids) => { box.dataset.view = view; box.replaceChildren(el('section', { className: 'box' }, el('h2', { textContent: '📲 আমার ফোনে ইনস্টল' }), ...kids, msg)); };
+  const link = (text, fn) => el('button', { type: 'button', className: 'link', textContent: text, onclick: run(fn) });
+
+  function login() {
+    const email = el('input', { type: 'email', required: true, placeholder: 'আপনার ইমেইল', autocomplete: 'email' });
+    const code = el('input', { inputMode: 'numeric', maxLength: 6, placeholder: '৬ সংখ্যার কোড', autocomplete: 'one-time-code', hidden: true });
+    const btn = el('button', { className: 'btn sm', textContent: 'কোড পাঠান' });
+    const form = el('form', {}, email, code, el('div', { className: 'row' }, btn));
+    form.onsubmit = run(async () => {
+      if (code.hidden) { await api('code', { email: email.value }); code.hidden = false; code.required = true; email.readOnly = true; btn.textContent = 'লগইন'; code.focus(); say('ইমেইলে কোড গেছে (স্প্যাম ফোল্ডারও দেখুন)।', 'okc'); return; }
+      const r = await api('verify', { email: email.value, code: code.value }); localStorage.setItem(KEY, r.token); await devices();
+    });
+    show('login', el('p', { className: 'm', textContent: 'ফোনের Zip Store-এ যে ইমেইলে লগইন করেছেন, সেটি দিন। ইমেইলটি শুধু লগইন ও আপনার ফোন চেনার জন্য রাখা হয়।' }), form);
+  }
+
+  async function devices() {
+    const me = await api('me');
+    const list = me.devices.map(d => el('div', { className: 'row' },
+      el('button', { type: 'button', className: 'btn sm', textContent: (d.waiting.includes(appId) ? '✓ অপেক্ষায়: ' : 'ইনস্টল করুন: ') + d.name, onclick: run(async () => {
+        await api('install', { deviceId: d.id, appId }); await devices();
+        say(`"${d.name}" ফোনে অনুরোধ গেছে। ১৫ মিনিটের মধ্যে নোটিফিকেশন আসার কথা; তখনই চাইলে ফোনে Zip Store খুলুন। ইনস্টল ফোনে আপনি নিশ্চিত করবেন।`, 'okc');
+      }) }),
+      link('ফোনটি সরান', async () => { if (confirm(`"${d.name}" সরাবেন?`)) { await api('remove-device', { deviceId: d.id }); await devices(); } })));
+    const none = el('p', {}, 'এই ইমেইলে কোনো ফোন নেই। ফোনে ', el('a', { href: '/a/zip-store', textContent: 'Zip Store' }), ' ইনস্টল করে "👤 অ্যাকাউন্ট" থেকে একই ইমেইলে লগইন করুন, তারপর এই পেইজ আবার লোড করুন।');
+    show('devices', el('p', { className: 'm', textContent: me.email }), ...(list.length ? list : [none]),
+      el('div', { className: 'row' }, link('লগ আউট', async () => { await api('logout', {}); localStorage.removeItem(KEY); login(); }),
+        link('অ্যাকাউন্ট মুছুন', async () => { if (confirm('আপনার ইমেইল ও ফোনের তালিকা স্থায়ীভাবে মুছবেন?')) { await api('me', null, 'DELETE'); localStorage.removeItem(KEY); login(); } })));
+  }
+
+  box.hidden = false;
+  if (localStorage.getItem(KEY)) devices().catch(e => { login(); say(e.message, 'errc'); }); else login();
+})();

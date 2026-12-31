@@ -46,3 +46,12 @@ STORE_HOST=store.zipcart.com.bd CERT_EMAIL=আপনার@ই-মেইল bash
 - certbot ব্যর্থ: DNS ঠিক আছে কি, ৮০ খোলা কি।
 - APK আপলোডে ৪১৩: nginx-এ `client_max_body_size` (স্ক্রিপ্ট ৩২০m দেয়) অন্য কোথাও ছোট করে ওভাররাইড হয়নি তো।
 - ZipCart-এর মূল সাইটে কোনো প্রভাব পড়ার কথা নয়; পড়লে `sudo rm` উপরের লিংক ও `pm2 delete zipcart-store`।
+
+## অ্যাকাউন্ট: কম্পিউটার থেকে ফোনে ইনস্টল
+ইমেইলে ৬ সংখ্যার কোড দিয়ে লগইন। নিচের দুটি মান না থাকলে ফিচারটি পুরো বন্ধ থাকে।
+1. resend.com-এ ডোমেইন যাচাই করুন (তারা যে DNS রেকর্ড দেয় সেগুলো Cloudflare-এ **যোগ** করুন; আগের কোনো রেকর্ড মুছবেন না), তারপর API key বানান।
+2. সার্ভারে `sudo nano /etc/zipcart-store.env`-এ যোগ করুন: `RESEND_API_KEY=...` ও `MAIL_FROM=ZipCart <no-reply@আপনার-যাচাই-করা-ডোমেইন>`
+3. `cd ~/zipcart-appstore && pm2 reload deploy/ecosystem.config.cjs --update-env`
+4. Zip Store অ্যাপের নতুন সংস্করণ: GitHub Actions `zip-store-client` (version_code আগেরটির চেয়ে বড়, publish `true`), তারপর অ্যাডমিন প্যানেলে অনুমোদন।
+
+রাখা তথ্য (`data/accounts.json`): ইমেইল, ফোনের মডেল-নাম, অপেক্ষমাণ ইনস্টল-অনুরোধ (৭ দিন)। টোকেন শুধু হ্যাশ হয়ে থাকে; ব্যবহারকারী নিজে অ্যাকাউন্ট মুছতে পারেন।

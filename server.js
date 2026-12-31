@@ -5,6 +5,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createTrust, ABUSE_REASONS } from './lib/trust.js';
+import { createAccounts } from './lib/account.js';
 import { parseListing, renderAppPage, renderSitemap } from './lib/listing.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -19,6 +20,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 const STATUSES = ['live', 'soon', 'hidden', 'unlisted'];
 const trust = createTrust({ dataDir: DATA, pubDir: PUB });
 const MAX_SHOT = 1024 * 1024;
+export const accounts = createAccounts({ dataDir: DATA });
 
 // ---------- ক্যাটালগ (data/catalog.json; প্রথমবার catalog.json থেকে বীজ) ----------
 const atomicWrite = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); const t = f + '.' + crypto.randomBytes(4).toString('hex') + '.tmp'; fs.writeFileSync(t, s); fs.renameSync(t, f); };
@@ -100,7 +102,7 @@ const limited = (req, bucket, max) => { const k = bucket + ':' + ipOf(req), now 
 const publicSec = a => ({ id: a.id, name: a.name, ...trust.publicTrust(a) });
 
 export const server = http.createServer(async (req, res) => {
-  try { await handle(req, res); } catch (e) { send(res, e.code === 413 ? 413 : 500, { error: e.code === 413 ? 'ফাইল বড় বেশি' : 'সার্ভারে সমস্যা' }); }
+  try { await handle(req, res); } catch (e) { send(res, e.code === 413 ? 413 : e.expose ? e.code : 500, { error: e.code === 413 ? 'ফাইল বড় বেশি' : e.expose ? e.message : 'সার্ভারে সমস্যা' }); }
 });
 
 // স্টার্টআপে রিপোর্টহীন APK-গুলো পেছনে স্ক্যান
@@ -140,6 +142,34 @@ async function handle(req, res) {
     const kind = u.searchParams.get('k'); const a = loadCatalog().apps.find(x => x.id === m[1] && x.status !== 'hidden');
     if (!a || !['web', 'android', 'ios'].includes(kind)) return send(res, 404, { error: 'পাওয়া যায়নি' });
     bump(a.id, kind); return send(res, 200, { ok: true });
+  }
+  // ---- ব্যবহারকারীর অ্যাকাউন্ট: কম্পিউটার থেকে ফোনে ইনস্টল ----
+  if (p.startsWith('/api/account/') || p.startsWith('/api/device/')) {
+    if (M === 'GET' && p === '/api/account/config') return send(res, 200, { enabled: accounts.enabled() });
+    if (limited(req, 'account', 30)) return send(res, 429, { error: 'বেশি অনুরোধ' });
+    const t = bearer(req);
+    const b = M === 'POST' ? await json(req, 2000) : {}; if (!b) return send(res, 400, { error: 'ভুল অনুরোধ' });
+    if (M === 'POST' && p === '/api/account/code') {
+      if (limited(req, 'code', 5)) return send(res, 429, { error: 'বেশি অনুরোধ' });
+      await accounts.sendCode(b.email); return send(res, 200, { ok: true });
+    }
+    if (M === 'POST' && p === '/api/account/verify') return send(res, 200, accounts.verify(b.email, b.code, b.device));
+    if (M === 'GET' && p === '/api/account/me') return send(res, 200, accounts.me(t));
+    if (M === 'POST' && p === '/api/account/logout') { accounts.logout(t); return send(res, 200, { ok: true }); }
+    if (M === 'POST' && p === '/api/account/remove-device') { accounts.removeDevice(t, str(b.deviceId, 40)); return send(res, 200, { ok: true }); }
+    if (M === 'DELETE' && p === '/api/account/me') { accounts.remove(t); return send(res, 200, { ok: true }); }
+    if (M === 'POST' && p === '/api/account/install') {
+      const a = loadCatalog().apps.find(x => x.id === b.appId && (x.status === 'live' || x.status === 'unlisted'));
+      if (!a || !a.platforms.android.apk || !trust.trustOf(a).downloadable) return send(res, 404, { error: 'এই অ্যাপের ডাউনলোড এখন চালু নেই' });
+      return send(res, 200, accounts.ask(t, str(b.deviceId, 40), a.id));
+    }
+    if (M === 'GET' && p === '/api/device/installs') {
+      const r = accounts.pending(t), apps = loadCatalog().apps;
+      return send(res, 200, { email: r.email, installs: r.queue.map(id => apps.find(a => a.id === id && a.status !== 'hidden')).filter(Boolean).map(a => ({ appId: a.id, name: a.name })) });
+    }
+    if (M === 'POST' && p === '/api/device/done') { accounts.done(t, str(b.appId, 40)); return send(res, 200, { ok: true }); }
+    if (M === 'POST' && p === '/api/device/logout') { accounts.forgetDevice(t); return send(res, 200, { ok: true }); }
+    return send(res, 404, { error: 'পাওয়া যায়নি' });
   }
   // ---- অ্যাডমিন ----
   if (p.startsWith('/api/admin/')) {

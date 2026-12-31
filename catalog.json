@@ -4317,7 +4317,9 @@
       ],
       "permissions": [
         "ইন্টারনেট",
-        "অন্য অ্যাপ ইনস্টল (আপনার নিশ্চিতকরণ নিয়ে)"
+        "অন্য অ্যাপ ইনস্টল (আপনার নিশ্চিতকরণ নিয়ে)",
+        "নোটিফিকেশন (কম্পিউটার থেকে পাঠানো ইনস্টল)",
+        "ফোন চালুর পর অনুরোধ দেখা"
       ],
       "highlights": [
         {
@@ -4374,7 +4376,9 @@
       "declaredPermissions": [
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE",
-        "android.permission.REQUEST_INSTALL_PACKAGES"
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED"
       ],
       "restrictedJustification": "এটি অ্যাপ-স্টোরের ক্লায়েন্ট: ZipCart স্টোর থেকে যাচাই-করা অ্যাপ নামিয়ে PackageInstaller দিয়ে ইনস্টল করাই এর একমাত্র কাজ। ইনস্টলের আগে SHA-256 ও স্টোরের স্বাক্ষর মেলানো হয়, ফাইল শুধু স্টোরের নিজের https হোস্ট থেকে নামে, প্রতিটি ইনস্টলে ফোনের নিজস্ব নিশ্চিতকরণ লাগে।",
       "declaredHosts": [

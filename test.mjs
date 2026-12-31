@@ -1,6 +1,6 @@
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import crypto from 'node:crypto'; import assert from 'node:assert/strict';
 process.env.STORE_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'store-')); process.env.ADMIN_KEY = 'correct-horse-key'; process.env.STORE_ORIGIN = 'https://apps.example.test';
-const { server, scanPending } = await import('./server.js');
+const { server, scanPending, accounts } = await import('./server.js');
 await new Promise(r => server.listen(0, r)); const b = 'http://localhost:' + server.address().port;
 const J = (p, o = {}, t) => fetch(b + p, { ...o, headers: { ...(o.headers || {}), ...(t ? { authorization: 'Bearer ' + t } : {}) } });
 const REAL = fs.readFileSync('public/apk/tajweed-sathi-0.2.0.apk');
@@ -103,6 +103,37 @@ assert.equal((await J('/api/admin/apps/demo/shot?t=png&c=ক', { method: 'POST',
 // মুছা
 assert.equal((await J('/api/admin/apps/demo', { method: 'DELETE' }, t)).status, 200);
 assert.ok(!fs.existsSync(path.join(process.env.STORE_DATA, 'apk', 'demo-1.0.0.apk')));
+// অ্যাকাউন্ট: ইমেইল-কোড → ফোন যুক্ত → ওয়েব থেকে ইনস্টল-অনুরোধ
+{
+  const P = (p, o, tok) => J(p, { method: 'POST', body: JSON.stringify(o) }, tok);
+  assert.equal((await (await J('/api/account/config')).json()).enabled, false);
+  assert.equal((await P('/api/account/code', { email: 'a@b.co' })).status, 503);
+  const box = {}; accounts.useMailer(async (to, s) => { box[to] = s.match(/\d{6}/)[0]; });
+  assert.equal((await P('/api/account/code', { email: 'ভুল' })).status, 400);
+  assert.equal((await P('/api/account/code', { email: 'A@b.co' })).status, 200);
+  const wrong = box['a@b.co'] === '000000' ? '111111' : '000000';
+  assert.equal((await P('/api/account/verify', { email: 'a@b.co', code: wrong })).status, 401);
+  const web = (await (await P('/api/account/verify', { email: 'a@b.co', code: box['a@b.co'] })).json()).token; assert.ok(web);
+  assert.equal((await P('/api/account/verify', { email: 'a@b.co', code: box['a@b.co'] })).status, 401); // একবারই
+  await P('/api/account/code', { email: 'a@b.co' });
+  const dev = (await (await P('/api/account/verify', { email: 'a@b.co', code: box['a@b.co'], device: 'Phone <x>' })).json()).token;
+  await P('/api/account/code', { email: 'c@d.co' });
+  const other = (await (await P('/api/account/verify', { email: 'c@d.co', code: box['c@d.co'] })).json()).token;
+  const me = await (await J('/api/account/me', {}, web)).json(); assert.equal(me.devices.length, 1); assert.equal(me.devices[0].name, 'Phone x');
+  const deviceId = me.devices[0].id;
+  assert.equal((await J('/api/account/me', {}, dev)).status, 401); // ফোনের টোকেনে ওয়েব নয়
+  assert.equal((await J('/api/device/installs', {}, web)).status, 401);
+  assert.equal((await P('/api/account/install', { deviceId, appId: 'tajweed-sathi' })).status, 401);
+  assert.equal((await P('/api/account/install', { deviceId, appId: 'tajweed-sathi' }, other)).status, 404); // অন্যের ফোনে নয়
+  assert.equal((await P('/api/account/install', { deviceId, appId: 'mihrab' }, web)).status, 404); // APK নেই
+  assert.equal((await P('/api/account/install', { deviceId, appId: 'tajweed-sathi' }, web)).status, 200);
+  const q = await (await J('/api/device/installs', {}, dev)).json(); assert.equal(q.email, 'a@b.co'); assert.deepEqual(q.installs.map(x => x.appId), ['tajweed-sathi']);
+  await P('/api/device/done', { appId: 'tajweed-sathi' }, dev);
+  assert.equal((await (await J('/api/device/installs', {}, dev)).json()).installs.length, 0);
+  assert.equal((await J('/api/account/me', { method: 'DELETE' }, web)).status, 200);
+  assert.equal((await J('/api/device/installs', {}, dev)).status, 401);
+  assert.ok(!fs.readFileSync(path.join(process.env.STORE_DATA, 'accounts.json'), 'utf8').includes('a@b.co'));
+}
 // লগআউট
 await J('/api/admin/logout', { method: 'POST' }, t); assert.equal((await J('/api/admin/apps', {}, t)).status, 401);
 // ব্রুট-ফোর্স সীমা

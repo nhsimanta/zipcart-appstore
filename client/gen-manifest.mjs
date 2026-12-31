@@ -12,16 +12,19 @@ const xml = `<?xml version="1.0" encoding="utf-8"?>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <queries>
 ${q}
   </queries>
   <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:allowBackup="false"
       android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security" android:supportsRtl="true"
       android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
-    <activity android:name="app.zipcart.store.MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden">
+    <activity android:name="app.zipcart.store.MainActivity" android:exported="true" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
     <receiver android:name="app.zipcart.store.Installer" android:exported="false"/>
+    <service android:name="app.zipcart.store.SyncJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/>
   </application>
 </manifest>
 `;
