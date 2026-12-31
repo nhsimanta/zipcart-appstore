@@ -28,7 +28,7 @@ const STEPS = { customer: ['অ্যাপ খুলে সাইন-ইন/ন
 
 function entry(a) {
   const perms = Object.keys(PERM_BN).filter(k => a.perms?.[k]);
-  return {
+  const e = {
     id: a.id, name: a.name, tagline: a.tagline, description: a.description, category: a.category, icon: `icons/${a.id}.svg`, ogImage: `icons/og-${a.id}.png`, color: a.color, developer: 'ZipCart',
     version: verOf(a), updated: today, status: 'soon', roles: [a.who], vertical: a.vertical, role: a.role,
     features: a.highlights.map(h => h[0]), permissions: ['ইন্টারনেট', ...perms.map(k => PERM_BN[k])],
@@ -47,6 +47,7 @@ function entry(a) {
     platforms: { web: { url: a.startUrl }, android: { apk: '', sha256: '', size: '', minVersion: 'Android 7' }, ios: { url: '' } },
     changelog: [{ version: verOf(a), date: today, notes: a.native ? NATIVE_NOTE : 'প্রথম সংস্করণ।' }],
   };
+  return { ...e, ...a.listing };
 }
 
 if (cmd === 'catalog') {
@@ -81,7 +82,7 @@ if (cmd === 'build') {
     if (a.native) { if (!buildNative(a)) fail++; continue; }
     fs.writeFileSync(path.join(tpl, 'app/src/main/res/drawable/ic_fg.xml'), vector(a.glyph, a.color, a.role));
     const e = entry(a), P = k => (a.perms?.[k] ? 'true' : 'false');
-    const args = ['-q', 'assembleRelease', `-PappId=${a.package}`, `-PappName=${a.name}`, `-PstartUrl=${a.startUrl}`, `-Phosts=${a.hosts.join(',')}`, `-Pcolor=${a.color}`, `-PversionCode=${process.env.VERSION_CODE || VERSION_CODE}`, `-PversionName=${VERSION}`, `-Pcamera=${P('camera')}`, `-Plocation=${P('location')}`, `-Pmic=${P('mic')}`];
+    const args = ['-q', 'assembleRelease', `-PappId=${a.package}`, `-PappName=${a.name}`, `-PstartUrl=${a.startUrl}`, `-Phosts=${a.hosts.join(',')}`, `-Pcolor=${a.color}`, `-PversionCode=${process.env.VERSION_CODE || VERSION_CODE}`, `-PversionName=${VERSION}`, `-Pcamera=${P('camera')}`, `-Plocation=${P('location')}`, `-Pmic=${P('mic')}`, `-Pexternal=${!a.noExternal}`];
     let ok = false;
     for (let t = 1; t <= 4 && !ok; t++) {
       const r = spawnSync(process.env.GRADLE || 'gradle', args, { cwd: tpl, encoding: 'utf8', env: process.env }); ok = r.status === 0;
@@ -120,7 +121,9 @@ if (cmd === 'publish') {
   let bad = 0;
   for (const a of apps) {
     const f = path.join(here, 'out', `${a.id}-${verOf(a)}.apk`); if (!fs.existsSync(f)) { console.log(`[${a.id}] APK নেই, বাদ`); continue; }
-    if (!have.has(a.id)) { const r = await fetch(base + '/api/admin/apps', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ ...entry(a), isNew: true, web: a.startUrl, minAndroid: 'Android 7', changeNote: 'প্রথম সংস্করণ।' }) }); if (!r.ok) { console.error(`[${a.id}] এন্ট্রি ব্যর্থ`, await r.text()); bad++; continue; } }
+    if (!have.has(a.id)) { const r = await fetch(base + '/api/admin/apps', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ ...entry(a), isNew: true, web: a.startUrl, minAndroid: 'Android 7', changeNote: 'প্রথম সংস্করণ।' }) }); if (!r.ok) { console.error(`[${a.id}] এন্ট্রি ব্যর্থ`, await r.text()); bad++; continue; }
+      const icon = path.join(root, `public/icons/${a.id}.png`); // অ্যাডমিন API দিয়ে বানানো নতুন এন্ট্রিতে আইকন থাকে না
+      if (fs.existsSync(icon)) await fetch(`${base}/api/admin/apps/${a.id}/icon`, { method: 'POST', headers: H, body: fs.readFileSync(icon) }); }
     else if (a.native) {
       // আগের WebView তালিকার ওপর নেটিভ APK: স্ক্যান-গেট ঘোষিত অনুমতি দেখে, তাই আগে তালিকার অনুমতি/বিবরণ হালনাগাদ।
       // অ্যাডমিনের অন্য সম্পাদনা (স্ট্যাটাস, ক্যাটাগরি, ট্যাগলাইন, FAQ …) যেমন আছে থাকে।

@@ -34,6 +34,8 @@ public class MainActivity extends Activity {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         Uri u = r.getUrl();
         if (ok(u)) return false;
+        // বাইরের লিংক বন্ধ (শিশুদের অ্যাপ): পুরো পাতা কোথাও যায় না; পাতার ভেতরের এমবেড (ভিডিও প্লেয়ার) চলতে পারে
+        if (!getResources().getBoolean(R.bool.allow_external)) return r.isForMainFrame();
         if ("https".equals(u.getScheme()) || "tel".equals(u.getScheme()) || "mailto".equals(u.getScheme())) { try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { } }
         return true;
       }

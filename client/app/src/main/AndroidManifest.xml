@@ -3,7 +3,6 @@
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
-  <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
   <queries>
     <package android:name="app.mihrab.mosque"/>
     <package android:name="app.zipcart.bhumi"/>
@@ -13,6 +12,7 @@
     <package android:name="app.zipcart.chikitsa.agent"/>
     <package android:name="app.zipcart.chikitsa.hospital"/>
     <package android:name="app.zipcart.creator"/>
+    <package android:name="app.zipcart.erp"/>
     <package android:name="app.zipcart.jatra"/>
     <package android:name="app.zipcart.jatra.driver"/>
     <package android:name="app.zipcart.jatra.operator"/>
@@ -25,7 +25,9 @@
     <package android:name="app.zipcart.krishi"/>
     <package android:name="app.zipcart.krishi.agent"/>
     <package android:name="app.zipcart.krishi.seller"/>
+    <package android:name="app.zipcart.kuri"/>
     <package android:name="app.zipcart.lpage"/>
+    <package android:name="app.zipcart.masjidclock"/>
     <package android:name="app.zipcart.nirman"/>
     <package android:name="app.zipcart.nirman.agent"/>
     <package android:name="app.zipcart.nirman.supplier"/>
@@ -44,6 +46,7 @@
     <package android:name="app.zipcart.shop"/>
     <package android:name="app.zipcart.shop.agent"/>
     <package android:name="app.zipcart.store"/>
+    <package android:name="app.zipcart.treasury"/>
     <package android:name="org.tajweedsathi.tajweed_sathi"/>
   </queries>
   <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:allowBackup="false"
