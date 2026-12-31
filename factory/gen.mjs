@@ -121,9 +121,7 @@ if (cmd === 'publish') {
   let bad = 0;
   for (const a of apps) {
     const f = path.join(here, 'out', `${a.id}-${verOf(a)}.apk`); if (!fs.existsSync(f)) { console.log(`[${a.id}] APK নেই, বাদ`); continue; }
-    if (!have.has(a.id)) { const r = await fetch(base + '/api/admin/apps', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ ...entry(a), isNew: true, web: a.startUrl, minAndroid: 'Android 7', changeNote: 'প্রথম সংস্করণ।' }) }); if (!r.ok) { console.error(`[${a.id}] এন্ট্রি ব্যর্থ`, await r.text()); bad++; continue; }
-      const icon = path.join(root, `public/icons/${a.id}.png`); // অ্যাডমিন API দিয়ে বানানো নতুন এন্ট্রিতে আইকন থাকে না
-      if (fs.existsSync(icon)) await fetch(`${base}/api/admin/apps/${a.id}/icon`, { method: 'POST', headers: H, body: fs.readFileSync(icon) }); }
+    if (!have.has(a.id)) { const r = await fetch(base + '/api/admin/apps', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ ...entry(a), isNew: true, web: a.startUrl, minAndroid: 'Android 7', changeNote: 'প্রথম সংস্করণ।' }) }); if (!r.ok) { console.error(`[${a.id}] এন্ট্রি ব্যর্থ`, await r.text()); bad++; continue; } }
     else if (a.native) {
       // আগের WebView তালিকার ওপর নেটিভ APK: স্ক্যান-গেট ঘোষিত অনুমতি দেখে, তাই আগে তালিকার অনুমতি/বিবরণ হালনাগাদ।
       // অ্যাডমিনের অন্য সম্পাদনা (স্ট্যাটাস, ক্যাটাগরি, ট্যাগলাইন, FAQ …) যেমন আছে থাকে।
@@ -132,6 +130,12 @@ if (cmd === 'publish') {
         version: verOf(a), status: old.status, web: a.startUrl, ios: old.platforms?.ios?.url || '', minAndroid: old.platforms?.android?.minVersion || 'Android 7', changeNote: NATIVE_NOTE };
       const r = await fetch(base + '/api/admin/apps', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify(body) });
       if (!r.ok) { console.error(`[${a.id}] তালিকা হালনাগাদ ব্যর্থ`, await r.text()); bad++; continue; }
+    }
+    // অ্যাডমিন API দিয়ে বানানো এন্ট্রিতে আইকন থাকে না
+    const icon = path.join(root, `public/icons/${a.id}.png`);
+    if (!olds.find(x => x.id === a.id)?.icon && fs.existsSync(icon)) {
+      const ri = await fetch(`${base}/api/admin/apps/${a.id}/icon?t=png`, { method: 'POST', headers: H, body: fs.readFileSync(icon) });
+      if (!ri.ok) console.error(`[${a.id}] আইকন বসেনি`, await ri.text());
     }
     const r = await fetch(`${base}/api/admin/apps/${a.id}/apk?version=${verOf(a)}`, { method: 'POST', headers: H, body: fs.readFileSync(f) }); const j = await r.json();
     if (!r.ok) { console.error(`[${a.id}] ✗ ${j.error}`); bad++; } else console.log(`[${a.id}] আপলোড → ${j.trust.state}${j.trust.reason ? ' (' + j.trust.reason + ')' : ''}`);
