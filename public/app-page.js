@@ -72,7 +72,7 @@
       if (code.hidden) { await api('code', { email: email.value }); code.hidden = false; code.required = true; email.readOnly = true; btn.textContent = 'লগইন'; code.focus(); say('ইমেইলে কোড গেছে (স্প্যাম ফোল্ডারও দেখুন)।', 'okc'); return; }
       const r = await api('verify', { email: email.value, code: code.value }); localStorage.setItem(KEY, r.token); await devices();
     });
-    show('login', el('p', { className: 'm', textContent: 'ফোনের Zip Store-এ যে ইমেইলে লগইন করেছেন, সেটি দিন। ইমেইলটি শুধু লগইন ও আপনার ফোন চেনার জন্য রাখা হয়।' }), form);
+    show('login', el('p', { className: 'm', textContent: 'ফোনের Zip Store-এ যে ইমেইলে লগইন করেছেন, সেটি দিন। ইমেইলটি শুধু লগইন ও আপনার ফোন চেনার জন্য রাখা হয়।' }), el('p', {}, el('a', { href: '/privacy.html', textContent: 'গোপনীয়তা' })), form);
   }
 
   async function devices() {

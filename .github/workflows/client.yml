@@ -4,7 +4,7 @@ name: zip-store-client
 on:
   workflow_dispatch:
     inputs:
-      version_code: { description: 'versionCode (প্রতি রিলিজে বাড়ান)', required: true, default: '2' }
+      version_code: { description: 'versionCode (স্টোরে চালু সংখ্যার চেয়ে বড় দিন)', required: true, default: '9' }
       publish: { description: 'স্টোরে আপলোড করবেন? (true/false)', required: true, default: 'false' }
 jobs:
   build:
