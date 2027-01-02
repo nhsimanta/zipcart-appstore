@@ -16,7 +16,7 @@ import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
-import java.util.Base64;
+import android.util.Base64;
 import java.util.List;
 
 /** স্টোরের যুক্তি: তালিকা আনা, স্বাক্ষরিত রিলিজ যাচাই, নামানো + SHA-256 মেলানো, ইনস্টল-করা অ্যাপের যাচাই। */
@@ -101,7 +101,7 @@ final class Store {
     private byte[] trustedKey() throws Exception {
         JSONObject k = api.json("/api/store-key", null);
         if (!"Ed25519".equals(k.optString("alg"))) throw new SecurityException("স্টোরের কী চেনা গেল না");
-        byte[] spki = Base64.getDecoder().decode(k.getString("spki"));
+        byte[] spki = Base64.decode(k.getString("spki"), Base64.DEFAULT);
         String fp = hex(MessageDigest.getInstance("SHA-256").digest(spki));
         String bundled = ctx.getString(R.string.store_key_fp).trim().toLowerCase();
         if (!bundled.isEmpty() && !bundled.equals(fp)) throw new SecurityException("স্টোরের কী অ্যাপে বাঁধা কী-র সঙ্গে মেলেনি — ডাউনলোড বন্ধ");
@@ -120,7 +120,7 @@ final class Store {
         byte[] spki = trustedKey();
         String sig = rel.optString("signature"); JSONObject body = new JSONObject(rel.toString());
         body.remove("signature"); body.remove("keyFingerprint");
-        if (sig.isEmpty() || !Ed25519.verify(spki, Canon.of(body).getBytes(StandardCharsets.UTF_8), Base64.getDecoder().decode(sig)))
+        if (sig.isEmpty() || !Ed25519.verify(spki, Canon.of(body).getBytes(StandardCharsets.UTF_8), Base64.decode(sig, Base64.DEFAULT)))
             throw new SecurityException("স্টোরের স্বাক্ষর মেলেনি — ডাউনলোড বন্ধ করা হলো");
         if (!id.equals(rel.optString("id")) || !rel.optString("sha256").matches("[a-f0-9]{64}") || rel.optLong("size") <= 0 || rel.optLong("size") > (400L << 20))
             throw new SecurityException("রিলিজ-তথ্য ভুল");

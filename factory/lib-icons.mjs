@@ -19,11 +19,6 @@ const star = (cx, cy, R0, r0, deg = -90) => P(...Array.from({ length: 10 }, (_, 
 
 // ---------- বিষয়-আইকন ----------
 export const GLYPHS = {
-  // কুঁড়ি: ডাঁটায় পাপড়ি-মোড়া কলি ও দুটি পাতা
-  bud: [
-    ['w', R(48.5, 52, 3, 32)], ['t', E(39, 70, 12, 5.5, 28)], ['t', E(61, 64, 12, 5.5, -28)],
-    ['t', E(40, 40, 8, 17, -28)], ['t', E(60, 40, 8, 17, 28)], ['w', E(50, 34, 11, 21)],
-  ],
   // কুরআন: রেহালে খোলা গ্রন্থ, ওপরে চাঁদ-তারা
   quran: [
     ['w', 'M50 38Q36 30 17 34V72Q36 68 50 76Z'], ['w', 'M50 38Q64 30 83 34V72Q64 68 50 76Z'],
@@ -144,7 +139,7 @@ export const GLYPHS = {
 };
 
 // অ্যাপ-স্টোরের নিজের (কারখানার বাইরের) আইকন: id, আইকন, রং
-export const SEED_ICONS = [['kuri', 'bud', '#22604a'], ['mihrab', 'mosque', '#0b5d3b'], ['tajweed-sathi', 'tajweed', '#14532d'], ['zip-store', 'bag', '#0b5d3b']];
+export const SEED_ICONS = [['mihrab', 'mosque', '#0b5d3b'], ['tajweed-sathi', 'tajweed', '#14532d'], ['zip-store', 'bag', '#0b5d3b']];
 
 // ---------- ভূমিকার ব্যাজ (বিক্রেতা / এজেন্ট) ----------
 const BADGES = {
@@ -173,6 +168,7 @@ function xform(d, s, tx, ty) {
 const mix = (bg, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(bg.slice(i, i + 2), 16) * (1 - t) + 255 * t).toString(16).padStart(2, '0')).join('');
 // স্তর-তালিকা: [{d, fill:'#rrggbb'}]; ভূমিকা (seller/agent) থাকলে মূল চিত্র ছোট করে কোণে ব্যাজ
 function layers(glyph, bg, role) {
+  if (Array.isArray(glyph)) return glyph.map(([fill, d]) => ({ d, fill })); // অ্যাপের নিজের রঙিন আইকন
   const g = GLYPHS[glyph]; if (!g) throw new Error('অচেনা আইকন: ' + glyph);
   const col = { w: '#ffffff', k: bg, t: mix(bg, 0.62) }, badge = BADGES[role];
   const main = badge ? g.map(([f, d]) => ({ d: xform(d, 0.8, 3, 3), fill: col[f] })) : g.map(([f, d]) => ({ d, fill: col[f] }));

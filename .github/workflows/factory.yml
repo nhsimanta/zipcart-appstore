@@ -6,6 +6,7 @@ on:
     inputs:
       apps: { description: 'অ্যাপ আইডি (স্পেসে আলাদা); ফাঁকা = সব', required: false, default: '' }
       version_code: { description: 'versionCode (প্রতি রিলিজে বাড়ান)', required: true, default: '1' }
+      golive: { description: 'যাচাই পাস করলে live করবেন? (true/false; apps লিখতে হবে)', required: false, default: 'false' }
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -31,5 +32,9 @@ jobs:
       - name: স্টোরে আপলোড (স্ক্যান-গেটসহ)
         env: { STORE_URL: '${{ secrets.STORE_URL }}', ADMIN_KEY: '${{ secrets.ADMIN_KEY }}' }
         run: node factory/gen.mjs publish ${{ inputs.apps }}
+      - name: যাচাই-পাস অ্যাপ live করা
+        if: ${{ inputs.golive == 'true' && inputs.apps != '' }}
+        env: { STORE_URL: '${{ secrets.STORE_URL }}', ADMIN_KEY: '${{ secrets.ADMIN_KEY }}' }
+        run: node factory/golive.mjs ${{ inputs.apps }}
       - uses: actions/upload-artifact@v4
         with: { name: apks, path: factory/out/*.apk }

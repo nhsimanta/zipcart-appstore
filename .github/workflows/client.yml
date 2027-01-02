@@ -19,6 +19,8 @@ jobs:
         with: { gradle-version: '8.14.3' }
       - run: npm test
       - run: bash client/test/run.sh
+      - name: পুরনো Android-এ চলবে কি না
+        run: cd client && echo "sdk.dir=$ANDROID_HOME" > local.properties && gradle -q lintRelease -PstoreUrl=https://example.com
       - name: রিলিজ কী বসানো
         run: echo "${{ secrets.ZIP_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
       - name: বিল্ড

@@ -25,7 +25,7 @@ public final class Installer extends BroadcastReceiver {
         PackageInstaller pi = c.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         sp.setAppPackageName(pkg);
-        sp.setInstallReason(PackageManager.INSTALL_REASON_USER);
+        if (Build.VERSION.SDK_INT >= 26) sp.setInstallReason(PackageManager.INSTALL_REASON_USER);
         // Android ১২+: এই স্টোরের নিজে-ইনস্টল-করা অ্যাপের হালনাগাদে নিশ্চিতকরণ-ডায়ালগ ছাড়াই (শর্ত না মিললে সিস্টেম নিজেই ডায়ালগ দেখায়; আমরা সেটি আগের মতো সামলাই)
         if (Build.VERSION.SDK_INT >= 31) sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
         mark(c, "ইনস্টল-সেশন খোলা");

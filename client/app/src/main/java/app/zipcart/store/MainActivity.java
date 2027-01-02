@@ -44,7 +44,8 @@ public class MainActivity extends Activity {
     private final ExecutorService bg = Executors.newFixedThreadPool(3);
     private final Handler ui = new Handler(Looper.getMainLooper());
     private Store store;
-    private Account account; private List<Account.Ask> asks = new ArrayList<>(); private String openId;
+    private Account account; private List<Account.Ask> asks = new ArrayList<>(); private String openId, resumeId;
+    private final Runnable poll = new Runnable() { public void run() { syncAsks(); ui.postDelayed(this, 20000); } };
     private final List<Store.Item> all = new ArrayList<>(), shown = new ArrayList<>();
     private volatile boolean cancel, loadFailed; private android.net.ConnectivityManager.NetworkCallback netCb;
     private ListView list; private TextView banner; private EditText search; private BaseAdapter adapter;
@@ -76,7 +77,7 @@ public class MainActivity extends Activity {
         head.addView(ctl);
         root.addView(head);
 
-        banner = text("", 13, Color.parseColor("#7a1f12"), true); banner.setBackgroundColor(Color.parseColor("#fdebe7")); banner.setPadding(dp(16), dp(10), dp(16), dp(10)); banner.setOnClickListener(v -> { if (loadFailed) { loadFailed = false; refresh(true); } else if (!asks.isEmpty()) openAsked(asks.get(0).id); else updateAll(); }); banner.setVisibility(View.GONE);
+        banner = text("", 13, Color.parseColor("#7a1f12"), true); banner.setBackgroundColor(Color.parseColor("#fdebe7")); banner.setPadding(dp(16), dp(10), dp(16), dp(10)); banner.setOnClickListener(v -> { if (loadFailed) { loadFailed = false; refresh(true); } else if (!asks.isEmpty()) startAsked(asks.get(0).id); else updateAll(); }); banner.setVisibility(View.GONE);
         root.addView(banner);
 
         search = new EditText(this); search.setHint("অ্যাপ খুঁজুন"); search.setSingleLine(true); search.setTextSize(15);
@@ -181,16 +182,18 @@ public class MainActivity extends Activity {
         super.onResume();
         showLastCrash();
         if (loadFailed) { loadFailed = false; refresh(true); }
-        Installer.listener = (ok, pkg, msg) -> ui.post(() -> { busy = false; if (current != null) { say(msg, ok); renderDetail(); } refresh(false); if (!queue.isEmpty()) { queueDone++; nextInQueue(); } else if (queueTotal > 0) { queueTotal = 0; queueDone = 0; } });
+        Installer.listener = (ok, pkg, msg) -> ui.post(() -> { busy = false; if (ok) for (Store.Item it : all) if (it.pkg.equals(pkg)) dismissAsk(it.id); if (current != null) { say(msg, ok); renderDetail(); } refresh(false); if (!queue.isEmpty()) { queueDone++; nextInQueue(); } else if (queueTotal > 0) { queueTotal = 0; queueDone = 0; } });
         if (!all.isEmpty()) bg.execute(() -> { store.inspectInstalled(all); ui.post(this::redraw); });
-        syncAsks();
+        ui.removeCallbacks(poll); ui.post(poll);
+        // "এই উৎস থেকে ইনস্টল" অনুমতি দিয়ে ফিরলে যেখানে থেমেছিল সেখান থেকেই চলে
+        if (resumeId != null && current != null && current.id.equals(resumeId) && (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls())) { resumeId = null; onMain(current); }
     }
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i); String id = i.getStringExtra(Account.EXTRA_APP);
         if (id == null) return;
-        if (all.isEmpty()) { openId = id; refresh(false); } else openAsked(id);
+        if (all.isEmpty()) { openId = id; refresh(false); } else startAsked(id);
     }
-    @Override protected void onPause() { super.onPause(); Installer.listener = null; }
+    @Override protected void onPause() { super.onPause(); Installer.listener = null; ui.removeCallbacks(poll); }
     @Override protected void onDestroy() { super.onDestroy(); try { if (netCb != null) ((android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCb); } catch (Throwable ignore) { } bg.shutdownNow(); }
     @Override public void onBackPressed() { if (detail != null) closeDetail(); else super.onBackPressed(); }
 
@@ -201,7 +204,7 @@ public class MainActivity extends Activity {
             try {
                 List<Store.Item> l = store.load(); store.inspectInstalled(l);
                 try { store.check(l); lastCheck = System.currentTimeMillis(); } catch (Exception e) { /* যাচাই-সেবা না পেলে তালিকা তবু দেখাই */ }
-                ui.post(() -> { loadFailed = false; all.clear(); all.addAll(l); filter(); warnBanner(); debugAutomation(); if (openId != null) { openAsked(openId); openId = null; } syncAsks(); });
+                ui.post(() -> { loadFailed = false; all.clear(); all.addAll(l); filter(); warnBanner(); debugAutomation(); if (openId != null) { startAsked(openId); openId = null; } syncAsks(); });
             } catch (Throwable e) { ui.post(() -> { loadFailed = true; banner("সংযোগ হয়নি — এখানে চাপ দিয়ে আবার চেষ্টা করুন (নেট ফিরলে নিজেই চেষ্টা করবে)", true); }); }
         });
     }
@@ -317,9 +320,9 @@ public class MainActivity extends Activity {
             if (l != null) startActivity(l); else say("অ্যাপ খোলা গেল না", false);
             return;
         }
-        dismissAsk(it.id);
         if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
-            say("প্রথমে \"এই উৎস থেকে অ্যাপ ইনস্টল\" অনুমতি দিন, তারপর ফিরে এসে আবার চাপুন।", false);
+            resumeId = it.id;
+            say("\"এই উৎস থেকে অ্যাপ ইনস্টল\" অনুমতি দিয়ে ফিরে আসুন; ইনস্টল নিজে থেকেই চলবে।", false);
             startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); return;
         }
         fetchAndInstall(it);
@@ -341,7 +344,7 @@ public class MainActivity extends Activity {
                 Installer.install(this, f, it.pkg);
             } catch (Throwable e) {
                 Installer.mark(this, "");
-                ui.post(() -> { busy = false; say(e.getMessage() == null ? "ব্যর্থ হয়েছে: " + e : e.getMessage(), false); if (dBar != null) dBar.setVisibility(View.GONE); if (dMain != null) dMain.setEnabled(true); if (!queue.isEmpty()) { queueDone++; nextInQueue(); } else { queueTotal = 0; queueDone = 0; } });
+                ui.post(() -> { busy = false; say(e instanceof Error ? "এই ফোনে ইনস্টল করা গেল না। অ্যাপ স্টোর হালনাগাদ করুন। (" + e.getClass().getSimpleName() + ")" : e.getMessage() == null ? "ব্যর্থ হয়েছে: " + e : e.getMessage(), false); if (dBar != null) dBar.setVisibility(View.GONE); if (dMain != null) dMain.setEnabled(true); if (!queue.isEmpty()) { queueDone++; nextInQueue(); } else { queueTotal = 0; queueDone = 0; } });
             }
         });
     }
@@ -367,11 +370,27 @@ public class MainActivity extends Activity {
         bg.execute(() -> {
             try {
                 List<Account.Ask> l = account.pending();
-                ui.post(() -> { asks = l; if (!all.isEmpty() && !loadFailed) warnBanner(); });
+                ui.post(() -> {
+                    asks = l;
+                    for (Account.Ask a : new ArrayList<>(l)) for (Store.Item it : all) if (it.id.equals(a.id) && it.installed() && !it.checkStatus.startsWith("update")) dismissAsk(a.id);
+                    if (!all.isEmpty() && !loadFailed) warnBanner();
+                });
             } catch (Exception ignore) { /* পরের বার */ }
         });
     }
-    /** অনুরোধের অ্যাপটির পাতা খোলে; ইনস্টল ব্যবহারকারী নিজে চাপলে তবেই */
+    /** নোটিফিকেশন বা ব্যানারে চাপ = ইনস্টল করতে চাওয়া। সার্ভারে সত্যিই অনুরোধটি থাকলে তবেই নিজে শুরু হয় (অন্য অ্যাপ Intent পাঠিয়ে শুরু করাতে পারে না) */
+    private void startAsked(String id) {
+        bg.execute(() -> {
+            boolean real = false;
+            try { for (Account.Ask a : account.pending()) if (a.id.equals(id)) real = true; } catch (Exception ignore) { /* অফলাইন: শুধু পাতা খুলবে */ }
+            boolean go = real;
+            ui.post(() -> {
+                openAsked(id);
+                if (go && !busy && current != null && current.id.equals(id) && canAct(current) && (!current.installed() || current.checkStatus.startsWith("update"))) onMain(current);
+            });
+        });
+    }
+    /** অনুরোধের অ্যাপটির পাতা খোলে */
     private void openAsked(String id) {
         for (Store.Item it : all) if (it.id.equals(id)) {
             if (detail != null) closeDetail();
@@ -384,12 +403,13 @@ public class MainActivity extends Activity {
         boolean had = false;
         for (java.util.Iterator<Account.Ask> i = asks.iterator(); i.hasNext(); ) if (i.next().id.equals(id)) { i.remove(); had = true; }
         if (!had) return;
+        android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE); if (nm != null) nm.cancel(id.hashCode());
         warnBanner(); bg.execute(() -> account.done(id));
     }
     private void accountMenu() {
         if (!account.loggedIn()) { askEmail(); return; }
         new android.app.AlertDialog.Builder(this).setTitle(account.email())
-            .setMessage("কম্পিউটারে " + getString(R.string.store_url) + " খুলে একই ইমেইলে লগইন করুন, তারপর অ্যাপের পাতায় এই ফোনটি বেছে \"ইনস্টল\" চাপুন।")
+            .setMessage("✓ এই ফোনে আপনি লগইন করা আছেন, আর কিছু করতে হবে না।\n\nকম্পিউটারে " + getString(R.string.store_url) + " থেকে পাঠানো অনুরোধ এই ফোনে আসবে।")
             .setPositiveButton("ঠিক আছে", null)
             .setNegativeButton("লগ আউট", (d, w) -> bg.execute(() -> { account.logout(); ui.post(() -> { asks = new ArrayList<>(); warnBanner(); banner("লগ আউট হয়েছে", false); }); })).show();
     }

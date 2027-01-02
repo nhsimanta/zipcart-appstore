@@ -56,9 +56,9 @@ if (cmd === 'catalog') {
   let added = 0, kept = 0;
   for (const a of apps) {
     if (a.noCatalog) continue;                         // আলাদা প্রজেক্টের এন্ট্রি হাতে-লেখা (যেমন মিহরাব)
-    fs.writeFileSync(path.join(root, `public/icons/${a.id}.svg`), svg(a.glyph, a.color, a.role));
-    fs.writeFileSync(path.join(root, `public/icons/${a.id}.png`), png(a.glyph, a.color, 192, 192, { role: a.role }));
-    fs.writeFileSync(path.join(root, `public/icons/og-${a.id}.png`), png(a.glyph, a.color, 1200, 630, { rounded: false, fit: 630, role: a.role }));
+    fs.writeFileSync(path.join(root, `public/icons/${a.id}.svg`), svg(a.art || a.glyph, a.color, a.role));
+    fs.writeFileSync(path.join(root, `public/icons/${a.id}.png`), png(a.art || a.glyph, a.color, a.art ? 512 : 192, a.art ? 512 : 192, { role: a.role }));
+    fs.writeFileSync(path.join(root, `public/icons/og-${a.id}.png`), png(a.art || a.glyph, a.color, 1200, 630, { rounded: false, fit: 630, role: a.role }));
     const e = entry(a), i = c.apps.findIndex(x => x.id === a.id);
     if (i < 0) { c.apps.push(e); added++; } else { const o = c.apps[i]; c.apps[i] = { ...e, status: o.status, platforms: { ...e.platforms, android: o.platforms?.android || e.platforms.android, web: o.platforms?.web?.url ? o.platforms.web : e.platforms.web }, version: o.version, changelog: o.changelog || e.changelog, updated: o.updated }; kept++; }
     if (!c.categories.includes(a.category)) c.categories.push(a.category);
@@ -80,7 +80,7 @@ if (cmd === 'build') {
   let fail = 0;
   for (const a of apps) {
     if (a.native) { if (!buildNative(a)) fail++; continue; }
-    fs.writeFileSync(path.join(tpl, 'app/src/main/res/drawable/ic_fg.xml'), vector(a.glyph, a.color, a.role));
+    fs.writeFileSync(path.join(tpl, 'app/src/main/res/drawable/ic_fg.xml'), vector(a.art || a.glyph, a.color, a.role));
     const e = entry(a), P = k => (a.perms?.[k] ? 'true' : 'false');
     const args = ['-q', 'assembleRelease', `-PappId=${a.package}`, `-PappName=${a.name}`, `-PstartUrl=${a.startUrl}`, `-Phosts=${a.hosts.join(',')}`, `-Pcolor=${a.color}`, `-PversionCode=${process.env.VERSION_CODE || VERSION_CODE}`, `-PversionName=${VERSION}`, `-Pcamera=${P('camera')}`, `-Plocation=${P('location')}`, `-Pmic=${P('mic')}`, `-Pexternal=${!a.noExternal}`];
     let ok = false;
@@ -98,7 +98,7 @@ if (cmd === 'build') {
   function buildNative(a) {
     const dir = path.join(root, 'native', a.vertical), flavor = a.native, Cap = flavor[0].toUpperCase() + flavor.slice(1);
     fs.writeFileSync(path.join(dir, 'local.properties'), `sdk.dir=${process.env.ANDROID_HOME || '/opt/android-sdk'}\n`);
-    fs.writeFileSync(path.join(dir, 'app/src/main/res/drawable/ic_fg.xml'), vector(a.glyph, a.color, a.role));
+    fs.writeFileSync(path.join(dir, 'app/src/main/res/drawable/ic_fg.xml'), vector(a.art || a.glyph, a.color, a.role));
     const args = ['-q', `assemble${Cap}Release`, `-Phost=${HOST}`, `-Phosts=${a.hosts.join(',')}`, `-Pcolor=${a.color}`, `-PversionCode=${codeOf(a)}`, `-PversionName=${verOf(a)}`, `-P${flavor === 'crew' ? 'crewName' : 'passengerName'}=${a.name}`];
     let ok = false;
     for (let t = 1; t <= 4 && !ok; t++) {

@@ -3,7 +3,7 @@
 //   node client/build.mjs build     env: ZIP_KEYSTORE* (রিলিজ কী), STORE_URL (https), STORE_KEY_FP (প্রস্তাবিত), VERSION_CODE, ANDROID_HOME
 //   node client/build.mjs publish   env: STORE_URL, ADMIN_KEY  → স্ক্যান-গেটে যায়; "পর্যালোচনা" আসবে (অন্য অ্যাপ ইনস্টলের অনুমতি), অ্যাডমিন কারণ লিখে অনুমোদন দেবেন
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
-const here = path.dirname(fileURLToPath(import.meta.url)), VERSION = process.env.VERSION_NAME || '1.1.0', out = path.join(here, 'out');
+const here = path.dirname(fileURLToPath(import.meta.url)), VERSION = process.env.VERSION_NAME || '1.2.0', out = path.join(here, 'out');
 const [cmd = 'build'] = process.argv.slice(2);
 if (cmd === 'build') {
   if (!process.env.ZIP_KEYSTORE) { console.error('ZIP_KEYSTORE সেট নেই — রিলিজ কী ছাড়া বিল্ড করা হয় না'); process.exit(2); }

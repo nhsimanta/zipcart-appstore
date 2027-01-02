@@ -146,7 +146,8 @@ async function handle(req, res) {
   // ---- ব্যবহারকারীর অ্যাকাউন্ট: কম্পিউটার থেকে ফোনে ইনস্টল ----
   if (p.startsWith('/api/account/') || p.startsWith('/api/device/')) {
     if (M === 'GET' && p === '/api/account/config') return send(res, 200, { enabled: accounts.enabled() });
-    if (limited(req, 'account', 30)) return send(res, 429, { error: 'বেশি অনুরোধ' });
+    const dev = p.startsWith('/api/device/'); // মোবাইল-অপারেটরের এক IP-তে অনেক ফোন থাকে
+    if (limited(req, dev ? 'device' : 'account', dev ? 300 : 30)) return send(res, 429, { error: 'বেশি অনুরোধ' });
     const t = bearer(req);
     const b = M === 'POST' ? await json(req, 2000) : {}; if (!b) return send(res, 400, { error: 'ভুল অনুরোধ' });
     if (M === 'POST' && p === '/api/account/code') {

@@ -21,5 +21,6 @@ android {
   } }
   buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'; signingConfig signingConfigs.release; debuggable false } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-  lint { abortOnError false; checkReleaseBuilds false }
+  // NewApi: পুরনো ফোনে নেই এমন API ধরা পড়লে CI-র `gradle lintRelease` থেমে যায়
+  lint { checkOnly 'NewApi'; abortOnError true; checkReleaseBuilds false }
 }
