@@ -4714,6 +4714,125 @@
         }
       ],
       "privacyUrl": "https://kidz.zipcart.com.bd/privacy"
+    },
+    {
+      "id": "rider",
+      "name": "ZipCart রাইড চালক",
+      "tagline": "স্ক্রিন বন্ধ থাকলেও রাইডের অফার",
+      "description": "মোটরবাইক, গাড়ি, সিএনজি, মাইক্রোবাস ও মালের গাড়ির অনুমোদিত চালকদের অ্যাপ। \"ডিউটি শুরু\" করলে ফোন আপনার অবস্থান পাঠায় (স্ক্রিন বন্ধ থাকলেও, সবসময় নোটিফিকেশনসহ); কাছের রাইডের অফার এলে রিং করে ও ভাড়া, পিকআপ, গন্তব্য দেখায়। PIN, মালের ছবি, রিসিভারের কোড ও আয় অ্যাপের ভেতরেই। ভাড়া ও অফার সার্ভার ঠিক করে; আয়ের কোনো নিশ্চয়তা নেই।",
+      "category": "পরিবহন",
+      "icon": "icons/rider.svg",
+      "ogImage": "icons/og-rider.png",
+      "color": "#0e7490",
+      "developer": "ZipCart",
+      "version": "0.1.0",
+      "updated": "2027-01-02",
+      "status": "soon",
+      "roles": [
+        "রাইড ও মালের চালক"
+      ],
+      "vertical": "rider",
+      "role": "seller",
+      "features": [
+        "অফার রিং",
+        "ডিউটি আপনার হাতে",
+        "আয়ের হিসাব"
+      ],
+      "permissions": [
+        "ইন্টারনেট",
+        "ক্যামেরা (ছবি তোলা)",
+        "আনুমানিক অবস্থান",
+        "সঠিক অবস্থান (GPS) — হ্যান্ডস-ফ্রি/ডিউটি চালু থাকলে",
+        "চালু থাকলে পেছনে চলা (সবসময় নোটিফিকেশনসহ)",
+        "নোটিফিকেশন",
+        "লক-স্ক্রিনে পুরো পর্দায় অফার দেখানো",
+        "ডিউটি চলাকালে ফোন জাগিয়ে রাখা",
+        "কম্পন"
+      ],
+      "highlights": [
+        {
+          "t": "অফার রিং",
+          "d": "ফোন পকেটে বা লক থাকলেও নতুন অফার শোনা ও দেখার ব্যবস্থা।"
+        },
+        {
+          "t": "ডিউটি আপনার হাতে",
+          "d": "শুরু ও শেষ আপনি করেন; ডিউটি বন্ধ থাকলে অবস্থান পাঠানো হয় না।"
+        },
+        {
+          "t": "আয়ের হিসাব",
+          "d": "ভাড়া আপনার ব্যালেন্সে যোগ হয়, অ্যাপেই দেখা যায়।"
+        }
+      ],
+      "audience": [
+        "রাইড ও মালের চালক হিসেবে ZipCart-এ কাজ করেন যাঁরা",
+        "ফোনে সহজে, ব্রাউজার ছাড়া ব্যবহার করতে চান এমন যে কেউ"
+      ],
+      "howItWorks": [
+        "ZipCart-এ নিজের গাড়ি নিবন্ধন করে অনুমোদন নিন",
+        "অ্যাপে সাইন-ইন করে \"ডিউটি শুরু\" চাপুন ও অনুমতি দিন",
+        "অফার এলে গ্রহণ করুন, PIN দিয়ে রাইড শুরু ও শেষ করুন"
+      ],
+      "keywords": [
+        "ZipCart রাইড চালক",
+        "পরিবহন",
+        "ZipCart",
+        "রাইড ও মালের চালক"
+      ],
+      "faq": [
+        {
+          "q": "অ্যাপ আমার অবস্থান কখন নেয়?",
+          "a": "শুধু আপনি ডিউটি শুরু করার পর থেকে শেষ করা পর্যন্ত; তখন একটি নোটিফিকেশন সবসময় থাকে।"
+        },
+        {
+          "q": "কে ব্যবহার করতে পারেন?",
+          "a": "যাঁর নামে ZipCart-এ অনুমোদিত রাইড বা মালের গাড়ি আছে (মালিক বা নিযুক্ত চালক)।"
+        },
+        {
+          "q": "অফার বাজে না কেন?",
+          "a": "নোটিফিকেশন চালু রাখুন। কিছু ফোনে (Xiaomi, Oppo, Vivo, Realme) ব্যাটারি সেটিং \"No restrictions\" করতে হয়। ইন্টারনেট না থাকলে অফার আসে না।"
+        }
+      ],
+      "ageRating": "সবার জন্য",
+      "priceNote": "বিনামূল্যে",
+      "package": "app.zipcart.rider",
+      "declaredPermissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        "android.permission.WAKE_LOCK",
+        "android.permission.VIBRATE"
+      ],
+      "declaredHosts": [
+        "zipcart.com.bd"
+      ],
+      "startUrl": "https://zipcart.com.bd/jatra/drive",
+      "platforms": {
+        "web": {
+          "url": "https://zipcart.com.bd/jatra/drive"
+        },
+        "android": {
+          "apk": "",
+          "sha256": "",
+          "size": "",
+          "minVersion": "Android 7"
+        },
+        "ios": {
+          "url": ""
+        }
+      },
+      "changelog": [
+        {
+          "version": "0.1.0",
+          "date": "2027-01-02",
+          "notes": "প্রথম সংস্করণ।"
+        }
+      ]
     }
   ]
 }

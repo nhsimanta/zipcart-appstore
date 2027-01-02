@@ -12,3 +12,5 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - name: যাত্রা অ্যাপের বিকন-টেস্ট
         run: bash native/jatra/test/run.sh
+      - name: রাইড-চালক অ্যাপের নিয়ম-টেস্ট
+        run: bash native/rider/test/run.sh
