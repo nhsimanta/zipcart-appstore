@@ -82,7 +82,7 @@ if (cmd === 'build') {
     if (a.native) { if (!buildNative(a)) fail++; continue; }
     fs.writeFileSync(path.join(tpl, 'app/src/main/res/drawable/ic_fg.xml'), vector(a.art || a.glyph, a.color, a.role));
     const e = entry(a), P = k => (a.perms?.[k] ? 'true' : 'false');
-    const args = ['-q', 'assembleRelease', `-PappId=${a.package}`, `-PappName=${a.name}`, `-PstartUrl=${a.startUrl}`, `-Phosts=${a.hosts.join(',')}`, `-Pcolor=${a.color}`, `-PversionCode=${process.env.VERSION_CODE || VERSION_CODE}`, `-PversionName=${VERSION}`, `-Pcamera=${P('camera')}`, `-Plocation=${P('location')}`, `-Pmic=${P('mic')}`, `-Pexternal=${!a.noExternal}`];
+    const args = ['-q', 'assembleRelease', `-PappId=${a.package}`, `-PappName=${a.name}`, `-PstartUrl=${a.startUrl}`, `-Phosts=${a.hosts.join(',')}`, `-Pcolor=${a.color}`, `-PversionCode=${process.env.VERSION_CODE || VERSION_CODE}`, `-PversionName=${VERSION}`, `-Pcamera=${P('camera')}`, `-Plocation=${P('location')}`, `-Pmic=${P('mic')}`, `-Pexternal=${!a.noExternal}`, `-Pchildlock=${!!a.childLock}`];
     let ok = false;
     for (let t = 1; t <= 4 && !ok; t++) {
       const r = spawnSync(process.env.GRADLE || 'gradle', args, { cwd: tpl, encoding: 'utf8', env: process.env }); ok = r.status === 0;

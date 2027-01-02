@@ -17,6 +17,8 @@ import java.util.List;
 public class MainActivity extends Activity {
   private WebView web; private ProgressBar bar; private ValueCallback<Uri[]> chooser; private String[] hosts; private PermissionRequest pendingWeb;
 
+  private boolean lockable;
+
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     hosts = getString(R.string.allowed_hosts).split(",");
@@ -30,10 +32,17 @@ public class MainActivity extends Activity {
     s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); s.setGeolocationEnabled(getResources().getBoolean(R.bool.allow_location));
     if (android.os.Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(true); // Android 7-এ এই মেথড নেই (ক্র্যাশ করত)
     s.setSaveFormData(false);
+    lockable = getResources().getBoolean(R.bool.allow_childlock);
+    if (lockable) s.setUserAgentString(s.getUserAgentString() + " ZipLock/1"); // পাতা জানে যে "শিশু মোড" আছে
     web.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         Uri u = r.getUrl();
         if (ok(u)) return false;
+        // শিশু মোড: অনুমোদিত পাতা পুরো পাতার ঠিকানা childlock://on|off দিলে তবেই; ভিতরের ফ্রেম (ভিডিও) পারে না
+        if (lockable && "childlock".equals(u.getScheme())) {
+          if (r.isForMainFrame() && v.getUrl() != null && ok(Uri.parse(v.getUrl()))) childMode("on".equals(u.getHost()));
+          return true;
+        }
         // বাইরের লিংক বন্ধ (শিশুদের অ্যাপ): পুরো পাতা কোথাও যায় না; পাতার ভেতরের এমবেড (ভিডিও প্লেয়ার) চলতে পারে
         if (!getResources().getBoolean(R.bool.allow_external)) return r.isForMainFrame();
         if ("https".equals(u.getScheme()) || "tel".equals(u.getScheme()) || "mailto".equals(u.getScheme())) { try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { } }
@@ -70,6 +79,12 @@ public class MainActivity extends Activity {
     Uri start = Uri.parse(getString(R.string.start_url));
     Uri link = getIntent() == null ? null : getIntent().getData();
     web.loadUrl(link != null && ok(link) ? link.toString() : start.toString());
+    if (lockable && getPreferences(MODE_PRIVATE).getBoolean("child", false)) childMode(true); // ফোন রিস্টার্টের পর আবার পিন
+  }
+  /** Android-এর নিজের স্ক্রিন পিন: পিন থাকা অবস্থায় অন্য অ্যাপ, ব্রাউজার বা হোমে যাওয়া যায় না। */
+  private void childMode(boolean on) {
+    getPreferences(MODE_PRIVATE).edit().putBoolean("child", on).apply();
+    try { if (on) startLockTask(); else stopLockTask(); } catch (RuntimeException e) { /* কিছু ফোনে পিন বন্ধ থাকতে পারে */ }
   }
   private boolean ok(Uri u) {
     if (u == null || !"https".equals(u.getScheme()) || u.getHost() == null) return false;
