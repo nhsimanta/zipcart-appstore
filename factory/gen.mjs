@@ -7,8 +7,9 @@ import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } fro
 import { fileURLToPath } from 'node:url';
 import { expand, HOST, VERSION, VERSION_CODE, NATIVE_VERSION, NATIVE_VERSION_CODE } from './apps.mjs';
 // প্রতি অ্যাপের সংস্করণ: নেটিভ অ্যাপ আলাদা (WebView সংস্করণের ওপর আপডেট); versionCode কখনো নামে না।
-const verOf = a => (a.native ? NATIVE_VERSION : VERSION);
-const codeOf = a => Math.max(Number(process.env.VERSION_CODE || VERSION_CODE), a.native ? NATIVE_VERSION_CODE : 0);
+// নতুন নেটিভ অ্যাপ (আগের কোনো WebView সংস্করণ নেই) নিজের `version` দেয় ও versionCode ১ থেকে শুরু করে।
+const verOf = a => a.version || (a.native ? NATIVE_VERSION : VERSION);
+const codeOf = a => Math.max(Number(process.env.VERSION_CODE || VERSION_CODE), a.native && !a.version ? NATIVE_VERSION_CODE : 0);
 const NATIVE_NOTE = 'নেটিভ অ্যাপ: ইচ্ছা করলে হ্যান্ডস-ফ্রি ব্লুটুথ চড়া (যাত্রী) ও ডিউটি মোড (চালক/কন্ডাক্টর)।';
 import { svg, vector, png, SEED_ICONS } from './lib-icons.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
@@ -19,11 +20,13 @@ const today = new Date().toISOString().slice(0, 10);
 const PERM_BN = { camera: 'ক্যামেরা (ছবি তোলা)', location: 'আনুমানিক অবস্থান', mic: 'মাইক্রোফোন (কল)',
   // নেটিভ অ্যাপ (native/…) — শুধু যেখানে ঘোষিত
   fineLocation: 'সঠিক অবস্থান (GPS) — হ্যান্ডস-ফ্রি/ডিউটি চালু থাকলে', bleScan: 'কাছের বাসের ব্লুটুথ সংকেত শোনা', bleAdvertise: 'বাসের ব্লুটুথ সংকেত পাঠানো',
-  fgs: 'চালু থাকলে পেছনে চলা (সবসময় নোটিফিকেশনসহ)', notify: 'নোটিফিকেশন' };
+  fgs: 'চালু থাকলে পেছনে চলা (সবসময় নোটিফিকেশনসহ)', notify: 'নোটিফিকেশন',
+  fullScreen: 'লক-স্ক্রিনে পুরো পর্দায় অফার দেখানো', wake: 'ডিউটি চলাকালে ফোন জাগিয়ে রাখা', vibrate: 'কম্পন' };
 const P = 'android.permission.';
 const PERM_ID = { camera: P + 'CAMERA', location: P + 'ACCESS_COARSE_LOCATION', mic: P + 'RECORD_AUDIO',
   fineLocation: P + 'ACCESS_FINE_LOCATION', bleScan: [P + 'BLUETOOTH_SCAN', P + 'BLUETOOTH', P + 'BLUETOOTH_ADMIN'], bleAdvertise: [P + 'BLUETOOTH_ADVERTISE', P + 'BLUETOOTH', P + 'BLUETOOTH_ADMIN'],
-  fgs: [P + 'FOREGROUND_SERVICE', P + 'FOREGROUND_SERVICE_LOCATION'], notify: P + 'POST_NOTIFICATIONS' };
+  fgs: [P + 'FOREGROUND_SERVICE', P + 'FOREGROUND_SERVICE_LOCATION'], notify: P + 'POST_NOTIFICATIONS',
+  fullScreen: P + 'USE_FULL_SCREEN_INTENT', wake: P + 'WAKE_LOCK', vibrate: P + 'VIBRATE' };
 const STEPS = { customer: ['অ্যাপ খুলে সাইন-ইন/নিবন্ধন করুন', 'যা খুঁজছেন তা খুঁজে নিন', 'অ্যাপের ভেতরেই বুকিং/অর্ডার ও পেমেন্ট করুন', 'অবস্থা অ্যাপেই দেখুন'], seller: ['ZipCart অ্যাকাউন্টে ঢুকুন', 'আপনার তালিকা/সেবা যোগ করুন', 'অর্ডার ও বুকিং সামলান', 'নিজের ব্যালেন্স ও বিবরণী দেখুন'], agent: ['এজেন্ট অ্যাকাউন্টে ঢুকুন', 'নিজের রেফারেল লিংক শেয়ার করুন', 'বিক্রয় ও কমিশনের বিবরণী দেখুন'] };
 
 function entry(a) {
@@ -45,7 +48,7 @@ function entry(a) {
     ageRating: 'সবার জন্য', priceNote: 'বিনামূল্যে',
     package: a.package, declaredPermissions: ['android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE', ...perms.flatMap(k => PERM_ID[k])], declaredHosts: a.hosts || [HOST], startUrl: a.startUrl,
     platforms: { web: { url: a.startUrl }, android: { apk: '', sha256: '', size: '', minVersion: 'Android 7' }, ios: { url: '' } },
-    changelog: [{ version: verOf(a), date: today, notes: a.native ? NATIVE_NOTE : 'প্রথম সংস্করণ।' }],
+    changelog: [{ version: verOf(a), date: today, notes: a.native && !a.version ? NATIVE_NOTE : 'প্রথম সংস্করণ।' }],
   };
   return { ...e, ...a.listing };
 }
@@ -94,19 +97,19 @@ if (cmd === 'build') {
   }
   process.exit(fail ? 1 : 0);
 
-  // নেটিভ অ্যাপ (যেমন native/jatra, flavor = a.native): একই রিলিজ কী, একই নাম-রীতি factory/out/<id>-<VERSION>.apk
+  // নেটিভ অ্যাপ (যেমন native/jatra, flavor = a.native; 'main' = flavor ছাড়া, যেমন native/rider): একই রিলিজ কী, একই নাম-রীতি factory/out/<id>-<VERSION>.apk
   function buildNative(a) {
-    const dir = path.join(root, 'native', a.vertical), flavor = a.native, Cap = flavor[0].toUpperCase() + flavor.slice(1);
+    const dir = path.join(root, 'native', a.vertical), flavor = a.native === 'main' ? '' : a.native, Cap = flavor ? flavor[0].toUpperCase() + flavor.slice(1) : '';
     fs.writeFileSync(path.join(dir, 'local.properties'), `sdk.dir=${process.env.ANDROID_HOME || '/opt/android-sdk'}\n`);
     fs.writeFileSync(path.join(dir, 'app/src/main/res/drawable/ic_fg.xml'), vector(a.art || a.glyph, a.color, a.role));
-    const args = ['-q', `assemble${Cap}Release`, `-Phost=${HOST}`, `-Phosts=${a.hosts.join(',')}`, `-Pcolor=${a.color}`, `-PversionCode=${codeOf(a)}`, `-PversionName=${verOf(a)}`, `-P${flavor === 'crew' ? 'crewName' : 'passengerName'}=${a.name}`];
+    const args = ['-q', `assemble${Cap}Release`, `-Phost=${HOST}`, `-Phosts=${a.hosts.join(',')}`, `-Pcolor=${a.color}`, `-PversionCode=${codeOf(a)}`, `-PversionName=${verOf(a)}`, `-P${!flavor ? 'appName' : flavor === 'crew' ? 'crewName' : 'passengerName'}=${a.name}`];
     let ok = false;
     for (let t = 1; t <= 4 && !ok; t++) {
       const r = spawnSync(process.env.GRADLE || 'gradle', args, { cwd: dir, encoding: 'utf8', env: process.env }); ok = r.status === 0;
       if (!ok) { console.error(`[${a.id}] বিল্ড ব্যর্থ (চেষ্টা ${t}): ${(r.stderr || '').split('\n').filter(l => !/Picked up/.test(l)).slice(-3).join(' | ')}`); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30000); }
     }
     if (!ok) return false;
-    const apk = path.join(dir, `app/build/outputs/apk/${flavor}/release/app-${flavor}-release.apk`), dst = path.join(out, `${a.id}-${verOf(a)}.apk`);
+    const apk = path.join(dir, flavor ? `app/build/outputs/apk/${flavor}/release/app-${flavor}-release.apk` : 'app/build/outputs/apk/release/app-release.apk'), dst = path.join(out, `${a.id}-${verOf(a)}.apk`);
     fs.copyFileSync(apk, dst); console.log(`[${a.id}] ✓ নেটিভ ${dst} (${(fs.statSync(dst).size / 1024).toFixed(0)} KB)`);
     return true;
   }
@@ -127,7 +130,7 @@ if (cmd === 'publish') {
       // অ্যাডমিনের অন্য সম্পাদনা (স্ট্যাটাস, ক্যাটাগরি, ট্যাগলাইন, FAQ …) যেমন আছে থাকে।
       const old = olds.find(x => x.id === a.id), e = entry(a);
       const body = { ...old, name: e.name, description: e.description, roles: e.roles, permissions: e.permissions, declaredPermissions: e.declaredPermissions, declaredHosts: e.declaredHosts, startUrl: e.startUrl, package: e.package,
-        version: verOf(a), status: old.status, web: a.startUrl, ios: old.platforms?.ios?.url || '', minAndroid: old.platforms?.android?.minVersion || 'Android 7', changeNote: NATIVE_NOTE };
+        version: verOf(a), status: old.status, web: a.startUrl, ios: old.platforms?.ios?.url || '', minAndroid: old.platforms?.android?.minVersion || 'Android 7', changeNote: a.version ? 'হালনাগাদ।' : NATIVE_NOTE };
       const r = await fetch(base + '/api/admin/apps', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify(body) });
       if (!r.ok) { console.error(`[${a.id}] তালিকা হালনাগাদ ব্যর্থ`, await r.text()); bad++; continue; }
     }

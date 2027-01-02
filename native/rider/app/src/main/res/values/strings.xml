@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="cancel">বাতিল</string>
+  <string name="net_error">সংযোগে সমস্যা — আবার চেষ্টা করুন।</string>
+  <string name="signin_again">আবার সাইন-ইন করুন — তারপর ডিউটি শুরু করুন।</string>
+  <string name="perm_needed">অবস্থানের অনুমতি ছাড়া ডিউটি চলে না।</string>
+  <string name="need_notifications">ফোনের সেটিংসে এই অ্যাপের নোটিফিকেশন চালু করুন — নইলে অফার বাজবে না।</string>
+
+  <string name="duty_title">ডিউটি — %1$s</string>
+  <string name="duty_off">ডিউটি বন্ধ</string>
+  <string name="duty_start">ডিউটি শুরু</string>
+  <string name="duty_stop">ডিউটি শেষ</string>
+  <string name="duty_starting">চালু হচ্ছে…</string>
+  <string name="duty_on">অনলাইন — অফারের অপেক্ষা</string>
+  <string name="duty_ride">রাইড চলছে</string>
+  <string name="duty_no_gps">অবস্থান পাওয়া যাচ্ছে না — ফোনের লোকেশন চালু করুন</string>
+  <string name="duty_no_net">ইন্টারনেট নেই — আবার চেষ্টা হচ্ছে</string>
+  <string name="duty_pick">কোন গাড়িতে ডিউটি?</string>
+  <string name="duty_no_vehicle">আপনার নামে রাইডের কোনো অনুমোদিত গাড়ি নেই।</string>
+  <string name="duty_not_allowed">এই গাড়ি চালানোর অনুমতি আপনার নেই।</string>
+  <string name="duty_vehicle_not_ready">এই গাড়ি এখন রাইড নিতে পারে না (অনুমোদন, কাগজপত্র বা গাড়ির ধরন দেখুন)।</string>
+  <string name="duty_restart_failed">ডিউটি থেমে গেছে — অ্যাপ খুলে আবার শুরু করুন।</string>
+  <string name="stop_in_ride_title">রাইড চলছে</string>
+  <string name="stop_in_ride">ডিউটি শেষ করলে যাত্রী আপনার অবস্থান আর দেখতে পাবেন না। তবু শেষ করবেন?</string>
+
+  <string name="offer_title">নতুন রাইড — %1$s</string>
+  <string name="km_away">%1$s কিমি দূরে</string>
+  <string name="goods_job">মালের কাজ</string>
+  <string name="seconds_left">আর %1$d সেকেন্ড</string>
+  <string name="accept">গ্রহণ করুন</string>
+  <string name="decline">বাতিল</string>
+  <string name="offer_gone">অফারটি আর নেই।</string>
+  <string name="answer_failed">উত্তর পাঠানো যায়নি — অ্যাপ খুলে দেখুন।</string>
+  <string name="accepted_title">রাইড গ্রহণ হয়েছে</string>
+  <string name="accepted_text">পিকআপ ও PIN-এর পাতা খুলতে চাপুন।</string>
+
+  <string name="full_screen_title">লক-স্ক্রিনে অফার</string>
+  <string name="full_screen">ফোন লক থাকলেও অফার পুরো পর্দায় দেখতে "Full screen notifications" অনুমতি দিন, তারপর ফিরে এসে আবার ডিউটি শুরু করুন।</string>
+  <string name="open_settings">সেটিংস খুলুন</string>
+  <string name="start_without">ছাড়াই শুরু</string>
+</resources>

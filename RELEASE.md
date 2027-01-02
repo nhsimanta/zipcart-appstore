@@ -20,6 +20,7 @@ keytool -list -v -keystore zipcart-release.jks -alias zipcart | grep SHA256   # 
 ```bash
 cd ~ && git clone https://github.com/nhsimanta/zipcart-appstore.git 2>/dev/null; cd ~/zipcart-appstore
 git checkout claude/zip-appstore-security-system-3emat4 && git pull
+# (রাইড-চালক অ্যাপ মূল ব্রাঞ্চে মার্জ না হওয়া পর্যন্ত: git checkout claude/trusting-ride-uqan7s)
 export ZIP_KEYSTORE=$HOME/zipcart-keys/zipcart-release.jks ZIP_KEY_ALIAS=zipcart
 read -rs -p "keystore পাসওয়ার্ড: " ZIP_KEYSTORE_PASSWORD; echo; read -rs -p "key পাসওয়ার্ড: " ZIP_KEY_PASSWORD; echo
 export ZIP_KEYSTORE_PASSWORD ZIP_KEY_PASSWORD ANDROID_HOME=/path/to/android-sdk
@@ -91,3 +92,11 @@ Secrets একবার বসালে GitHub তা আর দেখায় 
 - বিল্ড ও আপলোড (ধাপ ২-এর ভেরিয়েবলসহ): `VERSION_CODE=1 node factory/gen.mjs build masjid-clock` → `node factory/gen.mjs publish masjid-clock` → `node factory/golive.mjs masjid-clock` (DRY=1 দিলে আগে দেখা যায়)। বা CI: Actions → app-factory → apps = `masjid-clock`।
 - আসল রিলিজ কী ছাড়া সাইন করে আপলোড করবেন না: স্টোর প্রথম সংস্করণের সাইনার পিন করে।
 - ⚠ APK এখনো বিল্ড/আপলোড হয়নি; আসল ফোনে চালানোও হয়নি। Android WebView-তে ওয়েব-পুশ (সদস্য-নোটিফিকেশন) কাজ নাও করতে পারে।
+
+## ZipCart রাইড চালক (`rider`) — যোগ হয়েছে ২০২৭-০১-০২
+- নেটিভ অ্যাপ (`native/rider`), প্যাকেজ `app.zipcart.rider`, অবস্থা `soon`।
+- আগে লাগবে: মূল সাইটে চালকের API ডিপ্লয় (`/api/jatra/vehicle/ping`-এর `mode: "drive"`)।
+- বিল্ড ও আপলোড (ধাপ ২-এর ভেরিয়েবলসহ): `node factory/gen.mjs build rider` → `node factory/gen.mjs publish rider`।
+  বা CI: Actions → app-factory → apps = `rider`, golive = `false`।
+- **আসল ফোনে পরীক্ষার আগে `live` করবেন না** (`native/rider/README.md`-এর তালিকা)।
+- Zip Store ক্লায়েন্টের `<queries>`-এ প্যাকেজটি যোগ হয়েছে; ইনস্টল-করা স্টোর অ্যাপ এটি চিনবে ক্লায়েন্টের পরের রিলিজে।

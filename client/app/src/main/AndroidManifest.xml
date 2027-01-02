@@ -45,6 +45,7 @@
     <package android:name="app.zipcart.prochar"/>
     <package android:name="app.zipcart.prochar.agent"/>
     <package android:name="app.zipcart.rentals"/>
+    <package android:name="app.zipcart.rider"/>
     <package android:name="app.zipcart.shop"/>
     <package android:name="app.zipcart.shop.agent"/>
     <package android:name="app.zipcart.store"/>

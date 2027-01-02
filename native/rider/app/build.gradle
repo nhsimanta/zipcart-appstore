@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+// ZipCart Rider — রাইড-চালকের অ্যাপ। বাস-ক্রুর ডিউটি অ্যাপ আলাদা (zipcart-appstore native/jatra)।
+def p = { k, d -> project.hasProperty(k) ? project.property(k) : d }
+def host = p('host', 'zipcart.com.bd')
+android {
+  namespace 'app.zipcart.rider'
+  compileSdk 35
+  defaultConfig {
+    applicationId 'app.zipcart.rider'
+    minSdk 24
+    targetSdk 35
+    versionCode Integer.parseInt(p('versionCode', '1'))
+    versionName p('versionName', '0.1.0')
+    resValue 'string', 'host', host
+    resValue 'string', 'allowed_hosts', p('hosts', host)
+    resValue 'string', 'app_name', p('appName', 'ZipCart চালক')
+    resValue 'color', 'brand', p('color', '#1d4ed8')
+  }
+  signingConfigs { release {
+    if (System.getenv('ZIP_KEYSTORE')) { storeFile file(System.getenv('ZIP_KEYSTORE')); storePassword System.getenv('ZIP_KEYSTORE_PASSWORD'); keyAlias System.getenv('ZIP_KEY_ALIAS'); keyPassword System.getenv('ZIP_KEY_PASSWORD') }
+  } }
+  buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'; signingConfig System.getenv('ZIP_KEYSTORE') ? signingConfigs.release : null; debuggable false } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  lint { abortOnError true }
+}
